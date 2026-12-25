@@ -2265,8 +2265,8 @@ class _RingText extends StatelessWidget {
         ? CrossAxisAlignment.center
         : CrossAxisAlignment.start;
     return Column(crossAxisAlignment: cross, children: [
-      Text(r.label,
-          style: F.cap.copyWith(color: _vitalTint(r, c), fontWeight: FontWeight.w700), textAlign: align,
+      Text(r.label.toUpperCase(),
+          style: F.over.copyWith(color: _vitalTint(r, c), fontWeight: FontWeight.w700), textAlign: align,
         ),
         Slow(section: r.kind, child: Column(crossAxisAlignment: cross, children: [
         const SizedBox(height: S.x1),
@@ -3278,6 +3278,36 @@ class _HomeScreenState extends State<HomeScreen>
   @override
   Widget build(BuildContext c) => ShownScope(source: _model, builder: _build);
 
+  Widget _vitalDials(BuildContext c, HomeData d, bool isToday) =>
+      RingTrio(
+            key: const ValueKey('home-rings'),
+            d: d,
+            noScores: VitalsOnlyMode.instance.on,
+            onOpen: (k) => go(
+                c,
+                switch (k) {
+                  // A past day's rings open that day's screens: the number
+                  // tapped and the number shown must be the same day's.
+                  HomeRingKind.recovery =>
+                    ReadinessDetail(day: isToday ? null : _day,
+                  ),
+                  HomeRingKind.strain =>
+                    DayStrainDetail(day: isToday ? null : _day,
+                  ),
+                  // The night the ring was drawn from, not last night. Today
+                  // stays null even after the switcher steps back onto it:
+                  // today's ring is the held-over night, and only the default
+                  // pick resolves to that one.
+                  HomeRingKind.sleep => SleepDetail(day: isToday ? null : _day),
+                  HomeRingKind.restingHr => isToday || _day == null
+                      ? const MetricDetail('resting_hr')
+                      : metricDayScreen('resting_hr', _day!),
+                  HomeRingKind.hrv => isToday || _day == null
+                      ? const MetricDetail('hrv')
+                      : metricDayScreen('hrv', _day!),
+                }),
+          );
+
   Widget _build(BuildContext c) {
     final p = P.of(c);
     final l = AppLocalizations.of(c);
@@ -3292,6 +3322,13 @@ class _HomeScreenState extends State<HomeScreen>
     if (d == null) {
       return _refreshable(ListView(padding: pad, children: [
         const SizedBox(height: S.x8),
+        Row(children: [
+          Expanded(child: Text('vital.', key: const ValueKey('vital-wordmark'),
+              style: TextStyle(color: p.ink, fontSize: 34, height: 1.1,
+                  letterSpacing: -1.6, fontWeight: FontWeight.w800))),
+          const ProfileAvatar(accent: C.domHome),
+        ]),
+        const SizedBox(height: S.x3),
         // No day on screen ⇒ no `todayId`, so this renders the dated form.
         // Shown here TOO: a first run, a failed read and a sync in flight are
         // exactly when "how far are we?" is worth answering, and the header
@@ -3304,6 +3341,8 @@ class _HomeScreenState extends State<HomeScreen>
           const SizedBox(height: 2),
           Align(alignment: Alignment.centerLeft, child: battery),
         ],
+        const SizedBox(height: S.x3),
+        _vitalDials(c, const HomeData(), _day == null || _day == todayLabel()),
         const SizedBox(height: S.x3),
         // Stepping to a neighbouring day keeps the stepper on screen.
         ...dayNavRow(_day, _days, _goDay),
@@ -3470,35 +3509,7 @@ class _HomeScreenState extends State<HomeScreen>
             ),
       ),
 
-      // Keep the same three detail destinations even on the first day.
-          RingTrio(
-            key: const ValueKey('home-rings'),
-            d: d,
-            noScores: VitalsOnlyMode.instance.on,
-            onOpen: (k) => go(
-                c,
-                switch (k) {
-                  // A past day's rings open that day's screens: the number
-                  // tapped and the number shown must be the same day's.
-                  HomeRingKind.recovery =>
-                    ReadinessDetail(day: isToday ? null : _day,
-                  ),
-                  HomeRingKind.strain =>
-                    DayStrainDetail(day: isToday ? null : _day,
-                  ),
-                  // The night the ring was drawn from, not last night. Today
-                  // stays null even after the switcher steps back onto it:
-                  // today's ring is the held-over night, and only the default
-                  // pick resolves to that one.
-                  HomeRingKind.sleep => SleepDetail(day: isToday ? null : _day),
-                  HomeRingKind.restingHr => isToday || _day == null
-                      ? const MetricDetail('resting_hr')
-                      : metricDayScreen('resting_hr', _day!),
-                  HomeRingKind.hrv => isToday || _day == null
-                      ? const MetricDetail('hrv')
-                      : metricDayScreen('hrv', _day!),
-                }),
-          ),
+      _vitalDials(c, d, isToday),
       const SizedBox(height: S.x3),
       if (bare) ...[
         const _RecoveryStallCard(),
@@ -3542,6 +3553,7 @@ class _HomeScreenState extends State<HomeScreen>
         if (firstWeeks) ...[
           const SizedBox(height: S.x3),
           Slow(section: HomeSection.core, child: firstWeekCard(c,
+              sleepRecorded: (d.sleepMin.value ?? 0) > 0,
               days: _days.length,
               strainScored: false,
               usualNights: baselineNights(d.baselines?['resting_hr']),
@@ -3620,6 +3632,7 @@ class _HomeScreenState extends State<HomeScreen>
         if (firstWeeks) ...[
           const SizedBox(height: S.x3),
           Slow(section: HomeSection.core, child: firstWeekCard(c,
+              sleepRecorded: (d.sleepMin.value ?? 0) > 0,
               days: _days.length,
               strainScored: !d.strain.isEmpty,
               recoveryNightsLeft: recoveryNightsLeft,
@@ -4232,6 +4245,7 @@ class _HomeScreenState extends State<HomeScreen>
 /// the card cannot drift from the gate.
 Widget firstWeekCard(BuildContext c,
     {required int days,
+    bool sleepRecorded = false,
     required bool strainScored,
     int? recoveryNightsLeft,
     // Nights actually folded into the resting HR baseline: what the usual
@@ -4267,7 +4281,7 @@ Widget firstWeekCard(BuildContext c,
         ),
       const SizedBox(height: S.x2),
       step(days > 0, l?.homeFirstWeekWear ?? 'Wear your device tonight'),
-      step(days > 0,
+      step(sleepRecorded,
           l?.homeFirstWeekSleep ?? 'Sleep: the morning after your first night',
         ),
       // Settings › Vitals only: the milestones are the readings and the
