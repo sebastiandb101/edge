@@ -74,7 +74,7 @@ class _Cover extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     return Material(
-      color: Colors.black,
+      color: C.kairosBlack,
       child: Center(
         child: Image.asset(
           'assets/images/icon.png',

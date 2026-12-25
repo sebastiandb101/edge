@@ -106,6 +106,7 @@ class C {
   static const n50 = Color(0xFFF8FAFC);
 
   static const white = Color(0xFFFFFFFF);
+  static const kairosBlack = Color(0xFF000000);
 
   /// Each domain owns an accent — the mental map is colour-coded, and the map
   /// is the point. Today, Sleep, Activity and Health are the four tabs; food

@@ -10,6 +10,7 @@ export 'baseline_gauge.dart';
 export 'charts.dart';
 export 'community_links.dart';
 export 'grammar.dart';
+export 'kairos_brand.dart';
 export 'live_hr.dart';
 export 'ecg_widgets.dart';
 export 'nudges.dart';
