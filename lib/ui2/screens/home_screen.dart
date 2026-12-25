@@ -2113,11 +2113,11 @@ class _Dial extends StatelessWidget {
 /// Inside is where a duration overflows its own circle at the first
 /// accessibility step, and nothing about "7h 45m" gets shorter.
 Color _vitalTint(_RingState r, BuildContext c) {
-  final dark = Theme.of(c).brightness == Brightness.dark;
+  final palette = P.of(c);
   return switch (r.kind) {
-    HomeRingKind.sleep => dark ? const Color(0xFFA9BDF1) : const Color(0xFF354F92),
-    HomeRingKind.recovery => dark ? const Color(0xFFB4DDBE) : const Color(0xFF285D40),
-    HomeRingKind.strain => dark ? const Color(0xFFE4C19A) : const Color(0xFF814916),
+    HomeRingKind.sleep => palette.on(C.indigo),
+    HomeRingKind.recovery => palette.on(C.green),
+    HomeRingKind.strain => palette.on(C.orange),
     _ => r.ink(P.of(c)),
   };
 }
@@ -3324,8 +3324,7 @@ class _HomeScreenState extends State<HomeScreen>
         const SizedBox(height: S.x8),
         Row(children: [
           Expanded(child: Text('vital.', key: const ValueKey('vital-wordmark'),
-              style: TextStyle(color: p.ink, fontSize: 34, height: 1.1,
-                  letterSpacing: -1.6, fontWeight: FontWeight.w800))),
+              style: F.t2.copyWith(color: p.ink, letterSpacing: -1.2, fontWeight: FontWeight.w800))),
           const ProfileAvatar(accent: C.domHome),
         ]),
         const SizedBox(height: S.x3),
@@ -3456,9 +3455,7 @@ class _HomeScreenState extends State<HomeScreen>
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('vital.', key: const ValueKey('vital-wordmark'),
-                  style: TextStyle(fontSize: 34, height: 1.1,
-                      letterSpacing: -1.6, fontWeight: FontWeight.w800,
-                      color: p.ink)),
+                  style: F.t2.copyWith(color: p.ink, letterSpacing: -1.2, fontWeight: FontWeight.w800)),
               const SizedBox(height: S.x2),
               Row(children: [
                 Flexible(

@@ -97,7 +97,7 @@ Future<void> _pump(
   await t.pumpAndSettle();
 }
 
-/// Every ring painter on screen, in tree order: recovery, strain, sleep.
+/// Every ring painter on screen, in tree order: sleep, recovery, strain.
 List<CustomPainter> _ringPainters(WidgetTester t) => [
       for (final e in find.byType(CustomPaint).evaluate())
         if ((e.widget as CustomPaint).painter case final CustomPainter p
@@ -105,7 +105,7 @@ List<CustomPainter> _ringPainters(WidgetTester t) => [
           p,
     ];
 
-CustomPainter _sleepPainter(WidgetTester t) => _ringPainters(t).last;
+CustomPainter _sleepPainter(WidgetTester t) => _ringPainters(t).first;
 
 P _p(WidgetTester t) => P.of(t.element(find.byType(RingTrio)));
 
