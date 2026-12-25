@@ -1,13 +1,20 @@
 # KAIROS
 
-KAIROS is an independent, local-first development fork of [OpenStrap Edge](https://github.com/OpenStrap/edge), with the original upstream authors, license (AGPL-3.0), integrations and data format retained. No affiliation with WHOOP or Apple.
+KAIROS is an independent, local-first development fork of [OpenStrap Edge](https://github.com/OpenStrap/edge) (AGPL-3.0). No affiliation with WHOOP or Apple. Upstream data formats and credits are retained.
 
-## Development package 0.14.1 (87)
+## 0.15.0 (88) — new KAIROS front end
 
-- The owner-approved white K monogram on black is the primary iPhone, iPad and Watch app icon. The inverse image is the optional alternate iOS icon.
-- The iPhone and Watch display names are KAIROS. The existing `com.sebastiandb101.vital` identifier and its Watch/widget children remain unchanged to avoid a separate installation and data container.
-- The Spanish-first, dark-first Home uses the actual derived sleep, recovery and activity data; empty measurements remain empty. The unboxed dials keep full details one tap away; the dashboard also shows the recorded overnight RMSSD (HRV) when available. Screenshots from test fixtures are rendered by the real UI in CI, and never represent the owner's health data.
-- The Watch is currently a phone-synchronized glance; independent Watch workout recording is not delivered in this build.
-- The build artifacts remain unsigned. Signing, physical-device installation and all hardware functionality still require end-to-end verification.
+The signed-in shell mounts four **new** KAIROS pages, with their own typography, layout, components, navigation, charts, and read states. They do not embed HomeScreen, SleepTab, WorkoutScreen or HealthScreen at the four roots. These upstream screens are retained as secondary detail/tool destinations until their individual editors and charts are replaced. The workout engine, sensor parsing, storage, recalculation, backup/import and authorization flows remain in use instead of being reimplemented by guessing the protocol.
 
-See the repository's original licensing files for upstream attribution and rights. Existing OpenStrap backup format and integration identifiers remain unchanged.
+- Today: dominant recovery gauge; separate sleep and strain measures, actual resting heart rate, RMSSD, steps, active energy, dated history and compact band state. No score becomes zero. Provisional data is marked.
+- Rest: recorded total and efficiency, actual stage timeline and stage totals, preceding recorded nights.
+- Training: load, steps, active energy, the real activity picker and workout host, manual activity entry, nutrition, recent sessions and full history.
+- Health: dated resting heart rate, RMSSD, respiration, estimated stress, and 14-calendar-day charts with genuine missing days, plus further readings/report export.
+- The local-session app shell uses its own monochrome navigation, keeping the existing deep-links and running-workout banner.
+- Import is directly reachable. The original OpenStrap installation keeps its own data sandbox; a KAIROS install does not acquire that database by merely connecting to the same band. Keep both apps; export a complete encrypted backup from the installation that has the data and use KAIROS's existing database importer. Do not import settings or secrets into a public service. Import compatibility and actual results need physical-device validation; the importer reports partial merges and recomputation failures.
+- Diagnostic consent defaults off if no choice was explicitly saved. Explicit existing user preferences are preserved.
+- The selected monogram, bundle identifiers and existing local database schema are unchanged. Apple build compilation is gated on tests covering each primary page with and without data, Spanish text scaling and actual navigation.
+
+This is an intermediate development release. Independent Apple Watch workouts, new nutrition capture, Apple Health and Strava end-to-end integration, coach behavior and remaining secondary screens are **not independently verified or completed by this change**. The previews are strictly synthetic, generated from the deployed Flutter page classes in CI.
+
+See the upstream licensing files. Never commit personal health records, account tokens or certificates.

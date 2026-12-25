@@ -34,13 +34,11 @@ import 'ui2/profile/profile.dart';
 import 'ui2/screens/ai_briefing.dart';
 import 'ui2/screens/calm_breathing.dart';
 import 'ui2/screens/what_changed.dart';
-import 'ui2/screens/health_screen.dart';
-import 'ui2/screens/home_screen.dart';
+import 'ui2/kairos/kairos_page.dart';
 import 'ui2/screens/journal_compose.dart';
 import 'ui2/screens/log_workout.dart';
 import 'ui2/screens/detected_activities.dart';
 import 'ui2/screens/nutrition_screen.dart';
-import 'ui2/screens/sleep_tab.dart';
 import 'ui2/screens/wellness_screen.dart';
 import 'ui2/screens/workout_screen.dart';
 import 'ui2/ui2.dart';
@@ -750,12 +748,12 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
         // no change event, so AppShell would not follow the deep link.
         _selection.value = d;
       },
-      builder: (c, d) => switch (d) {
-        ShellDomain.today => const HomeScreen(),
-        ShellDomain.sleep => const SleepTab(),
-        ShellDomain.activity => const WorkoutScreen(),
-        ShellDomain.health => const HealthScreen(),
-      },
+      kairos: true,
+      builder: (c, d) => KairosPage(
+        key: ValueKey('kairos-${d.name}'),
+        domain: d,
+        onDomain: _go,
+      ),
     );
   }
 }
@@ -875,3 +873,4 @@ class _LiveSessionBar extends StatelessWidget {
     );
   }
 }
+

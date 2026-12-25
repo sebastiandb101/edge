@@ -73,14 +73,16 @@ import 'nutrition_screen.dart';
 import 'start_card.dart';
 
 class WorkoutScreen extends StatefulWidget {
-  const WorkoutScreen({super.key});
+  final int initialTab;
+  const WorkoutScreen({super.key, this.initialTab = 0})
+      : assert(initialTab >= 0 && initialTab < 3);
 
   @override
   State<WorkoutScreen> createState() => _WorkoutScreenState();
 }
 
 class _WorkoutScreenState extends State<WorkoutScreen> with RevisionReload {
-  int tab = 0;
+  late int tab = widget.initialTab;
   List<String> _tabs(AppLocalizations? loc) => [
         loc?.workoutTabForYou ?? 'For you',
         loc?.workoutTabActivities ?? 'Activities',

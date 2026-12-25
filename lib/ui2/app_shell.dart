@@ -77,6 +77,10 @@ class AppShell extends StatefulWidget {
   /// position included — alive in the [IndexedStack].
   final ValueNotifier<ShellDomain>? selection;
 
+  /// KAIROS uses a different visual navigation, keeping the existing
+  /// back-stack and deep-link behavior intact.
+  final bool kairos;
+
   const AppShell({
     super.key,
     required this.builder,
@@ -84,6 +88,7 @@ class AppShell extends StatefulWidget {
     this.onSelect,
     this.banner,
     this.selection,
+    this.kairos = false,
   });
 
   @override
@@ -206,7 +211,9 @@ class _AppShellState extends State<AppShell> {
             ],
           ),
         ),
-        bottomNavigationBar: _TabBar(current: _current, onTap: _select),
+        bottomNavigationBar: widget.kairos
+            ? _KairosNavigation(current: _current, onTap: _select)
+            : _TabBar(current: _current, onTap: _select),
       ),
     );
   }
@@ -295,6 +302,51 @@ class _Tab extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Original KAIROS navigation: monochrome, a thin active line, and compact
+/// type. Retains the same destinations and localized accessibility labels.
+class _KairosNavigation extends StatelessWidget {
+  final ShellDomain current;
+  final ValueChanged<ShellDomain> onTap;
+  const _KairosNavigation({required this.current, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final background = dark ? const Color(0xff0a0c0e) : const Color(0xfff5f6f3);
+    final line = dark ? const Color(0xff323940) : const Color(0xffd9ddd8);
+    final selected = dark ? const Color(0xffd0ed88) : const Color(0xff3a6500);
+    final inactive = dark ? const Color(0xffa6b0b6) : const Color(0xff526360);
+    return Material(
+      color: background,
+      child: SafeArea(top: false, child: Container(
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: line))),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final d in ShellDomain.values)
+            Expanded(child: Semantics(selected: d == current, button: true,
+              label: d.title(context), excludeSemantics: true,
+              child: InkWell(onTap: () => onTap(d), child: Column(
+                mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 34, height: 2, color: d == current
+                      ? selected : Colors.transparent),
+                  const SizedBox(height: 10),
+                  Icon(d.icon, size: 21, color: d == current ? selected : inactive),
+                  const SizedBox(height: 5),
+                  Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: Text(d.title(context), textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 10,
+                          color: d == current ? selected : inactive,
+                          fontWeight: FontWeight.w600))),
+                  const SizedBox(height: 10),
+                ],
+              )),
+            )),
+        ]),
+      )),
     );
   }
 }

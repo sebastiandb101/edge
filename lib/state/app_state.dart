@@ -1479,9 +1479,9 @@ class AppState extends ChangeNotifier {
         deviceId = const Uuid().v4();
         await prefs.setString(_kDeviceId, deviceId);
       }
-      // Diagnostics are ON unless the user switched them off; Home shows a
-      // one-time notice (TelemetryNotice). Health-data sharing stays default OFF.
-      telemetryConsent = prefs.getBool(_kTelemetryConsent) ?? true;
+      // KAIROS is local-first. New or migrated installs without an explicit
+      // choice cannot be assumed to have consented to diagnostics.
+      telemetryConsent = prefs.getBool(_kTelemetryConsent) ?? false;
       healthShareConsent = prefs.getBool(_kHealthShareConsent) ?? false;
       consentChosen = prefs.getBool(_kConsentChosen) ?? false;
       CompanionClient.overrideUrl = prefs.getString(_kCompanionUrl);

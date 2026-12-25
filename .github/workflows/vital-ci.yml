@@ -1,4 +1,4 @@
-name: KAIROS – verification and unsigned Apple build
+name: KAIROS – independent interface and Apple build
 
 on:
   push:
@@ -53,7 +53,7 @@ jobs:
           PY
       - name: Analyze
         run: flutter analyze
-      - name: Verify color contrast and home screen
+      - name: Verify original KAIROS screens at iPhone widths and accessibility sizes
         if: ${{ !cancelled() }}
         run: |
           flutter test --concurrency=1 test/ui2_contrast_test.dart test/ui2_tokens_test.dart test/home_ring_card_test.dart test/home_sleep_ring_widget_test.dart test/kairos_brand_preview_test.dart test/ui2/guide_icon_fonts_test.dart
@@ -66,6 +66,7 @@ jobs:
           if-no-files-found: error
 
   apple_unsigned:
+    needs: checks
     runs-on: macos-26-intel
     timeout-minutes: 65
     steps:
@@ -108,8 +109,8 @@ jobs:
           assert watch["WKCompanionAppBundleIdentifier"] == iphone["CFBundleIdentifier"]
           assert watch["CFBundleIdentifier"] == iphone["CFBundleIdentifier"] + ".watchkitapp"
           assert watch["CFBundleDisplayName"] == "KAIROS"
-          assert iphone["CFBundleShortVersionString"] == watch["CFBundleShortVersionString"] == "0.14.1"
-          assert iphone["CFBundleVersion"] == watch["CFBundleVersion"] == "87"
+          assert iphone["CFBundleShortVersionString"] == watch["CFBundleShortVersionString"] == "0.15.0"
+          assert iphone["CFBundleVersion"] == watch["CFBundleVersion"] == "88"
           assert (root / "Assets.car").stat().st_size > 0
           assert (watches[0] / "Assets.car").stat().st_size > 0
           print("iOS and watchOS bundle names, versions, identifiers and compiled asset catalogs verified.")
@@ -134,3 +135,4 @@ jobs:
           path: ${{ runner.temp }}/vital-artifacts/*.ipa
           retention-days: 7
           if-no-files-found: error
+
