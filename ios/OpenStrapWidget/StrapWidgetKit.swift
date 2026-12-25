@@ -430,7 +430,9 @@ enum SW {
       let zones = Self.zones(twoSided, p)
       // The dot, on the arc's centre line: 0 degrees is 3 o'clock, z = 0 is
       // the top (-90), each z is 50 degrees.
-      let angle = (-90 + min(max(z, -3), 3) / 3 * 150) * .pi / 180
+      let clampedZ: Double = min(max(z, -3.0), 3.0)
+      let degrees: Double = -90.0 + (clampedZ / 3.0) * 150.0
+      let angle: Double = degrees * Double.pi / 180.0
       ZStack {
         ForEach(Array(zones.enumerated()), id: \.offset) { _, zone in
           Circle()
@@ -443,7 +445,7 @@ enum SW {
           Circle().fill(dotColor(p)).frame(width: line * 1.6, height: line * 1.6)
           Circle().fill(p.card).frame(width: line * 0.8, height: line * 0.8)
         }
-        .offset(x: r * cos(angle), y: r * sin(angle))
+        .offset(x: r * CGFloat(cos(angle)), y: r * CGFloat(sin(angle)))
         Image(systemName: symbol)
           .font(.system(size: size * 0.32, weight: .medium))
           .foregroundStyle(iconColor)
