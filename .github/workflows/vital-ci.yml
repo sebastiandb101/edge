@@ -1,0 +1,103 @@
+name: VITAL – verification and unsigned Apple build
+
+on:
+  push:
+    branches: [vital-development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vital-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+          channel: stable
+          cache: true
+      - name: Verify pinned dependencies
+        run: bash .github/scripts/check_sibling_pins.sh
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      - name: Verify color contrast and home screen
+        if: ${{ !cancelled() }}
+        run: |
+          flutter test --concurrency=1 test/ui2_contrast_test.dart test/ui2_tokens_test.dart test/home_ring_card_test.dart test/home_sleep_ring_widget_test.dart
+
+  apple_unsigned:
+    runs-on: xcode-27
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Apple toolchain
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild -showsdks
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+          channel: stable
+          cache: true
+      - name: Set local-only build defaults
+        run: |
+          printf '%s\n' 'COMPANION_URL=' 'BACKEND_URL=' 'ENABLE_HEALTH_DATA_CONTRIBUTION=false' > .env
+      - name: Resolve dependencies
+        run: flutter pub get
+      - name: Install upstream build phase dependency
+        run: dart pub global activate flutterfire_cli 1.4.0
+      - name: Compile iOS and embedded Watch app without signing
+        run: flutter build ios --release --no-codesign --dart-define-from-file=.env
+      - name: Verify Apple bundle identities
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+          root = Path("build/ios/iphoneos/Runner.app")
+          with (root / "Info.plist").open("rb") as f:
+              iphone = plistlib.load(f)
+          assert iphone["CFBundleIdentifier"] == "com.sebastiandb101.vital", iphone["CFBundleIdentifier"]
+          assert iphone["CFBundleDisplayName"] == "VITAL", iphone["CFBundleDisplayName"]
+          watches = list((root / "Watch").glob("*.app"))
+          assert len(watches) == 1, f"Expected one embedded watch app, found {len(watches)}"
+          with (watches[0] / "Info.plist").open("rb") as f:
+              watch = plistlib.load(f)
+          assert watch["WKCompanionAppBundleIdentifier"] == iphone["CFBundleIdentifier"]
+          assert watch["CFBundleIdentifier"] == iphone["CFBundleIdentifier"] + ".watchkitapp"
+          assert watch["CFBundleDisplayName"] == "VITAL"
+          print("iOS and watchOS bundle references verified.")
+          PY
+      - name: Package unsigned test artifacts
+        run: |
+          set -euo pipefail
+          app="$GITHUB_WORKSPACE/build/ios/iphoneos/Runner.app"
+          out="$RUNNER_TEMP/vital-artifacts"
+          stage="$RUNNER_TEMP/vital-package"
+          mkdir -p "$out" "$stage/Payload"
+          cp -R "$app" "$stage/Payload/Runner.app"
+          (cd "$stage" && zip -qry "$out/VITAL-iphone-watch-UNSIGNED.ipa" Payload)
+          # The normal free sideloaders do not reliably re-sign nested Watch apps.
+          # Build a separate iPhone-only candidate without altering build output.
+          rm -rf "$stage/Payload/Runner.app/Watch"
+          (cd "$stage" && zip -qry "$out/VITAL-iphone-only-UNSIGNED.ipa" Payload)
+      - name: Save unsigned development artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: vital-apple-unsigned
+          path: ${{ runner.temp }}/vital-artifacts/*.ipa
+          retention-days: 7
+          if-no-files-found: error
