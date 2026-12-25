@@ -46,7 +46,7 @@ class LocaleController extends ChangeNotifier {
       // Another isolate (the UI) may have changed the setting since this
       // isolate first cached the store.
       await prefs.reload();
-      final code = _validCode(prefs.getString(_kLocale));
+      final code = _validCode((prefs.getString(_kLocale) ?? 'es'));
       if (code != null) return code;
     } catch (_) {}
     return displayLanguageCode;
@@ -61,7 +61,7 @@ class LocaleController extends ChangeNotifier {
 
   static Future<LocaleController> bootstrap() async {
     final prefs = await SharedPreferences.getInstance();
-    final stored = prefs.getString(_kLocale);
+    final stored = (prefs.getString(_kLocale) ?? 'es');
     // A locale dropped from AppLocalizations.supportedLocales (or from a
     // stale build) has no row in the picker — fall back to system default
     // rather than showing a selection nothing matches.
@@ -82,7 +82,7 @@ class LocaleController extends ChangeNotifier {
   /// Adopt restored settings without persisting another write.
   Future<void> reloadFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final next = _validCode(prefs.getString(_kLocale));
+    final next = _validCode((prefs.getString(_kLocale) ?? 'es'));
     if (next == _code) return;
     _code = next;
     notifyListeners();
@@ -94,7 +94,7 @@ class LocaleController extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     if (code == null) {
-      await prefs.remove(_kLocale);
+      await prefs.setString(_kLocale, 'system');
     } else {
       await prefs.setString(_kLocale, code);
     }

@@ -1118,7 +1118,7 @@ class RingTrio extends StatelessWidget {
 
   static List<HomeRingKind> _kinds(bool noScores) => noScores
       ? const [HomeRingKind.restingHr, HomeRingKind.hrv, HomeRingKind.sleep]
-      : const [HomeRingKind.recovery, HomeRingKind.strain, HomeRingKind.sleep];
+      : const [HomeRingKind.sleep, HomeRingKind.recovery, HomeRingKind.strain];
 
   /// Whether ANY of the three has something to draw. When none do, the screen
   /// owes the user one written absence, not three empty circles.
@@ -1225,7 +1225,10 @@ class RingTrio extends StatelessWidget {
               for (var i = 0; i < rings.length; i++) ...[
                 if (i > 0) const SizedBox(width: S.x3),
                 Expanded(
-                    child: _RingColumn(rings[i], onTap: _open(c, rings[i].kind)),
+                    child: KeyedSubtree(
+                      key: ValueKey('vital-dial-${rings[i].kind.name}'),
+                      child: _RingColumn(rings[i], onTap: _open(c, rings[i].kind)),
+                    ),
                   ),
               ],
             ],
@@ -2109,6 +2112,16 @@ class _Dial extends StatelessWidget {
 /// The default: three across, the number under the ring rather than inside it.
 /// Inside is where a duration overflows its own circle at the first
 /// accessibility step, and nothing about "7h 45m" gets shorter.
+Color _vitalTint(_RingState r, BuildContext c) {
+  final dark = Theme.of(c).brightness == Brightness.dark;
+  return switch (r.kind) {
+    HomeRingKind.sleep => dark ? const Color(0xFFA9BDF1) : const Color(0xFF354F92),
+    HomeRingKind.recovery => dark ? const Color(0xFFB4DDBE) : const Color(0xFF285D40),
+    HomeRingKind.strain => dark ? const Color(0xFFE4C19A) : const Color(0xFF814916),
+    _ => r.ink(P.of(c)),
+  };
+}
+
 class _RingColumn extends StatelessWidget {
   final _RingState r;
   final VoidCallback? onTap;
@@ -2128,7 +2141,15 @@ class _RingColumn extends StatelessWidget {
                   memoryId: 'home-ring-${r.kind.name}', child: _Dial(Shown.waiting(c, r.kind)
                     ? _ringOf(r.kind, const HomeData(), AppLocalizations.of(c)) : r, stroke: 7),
                 )),
-                Icon(r.icon, size: 20, color: r.ink(P.of(c))),
+                if (!Shown.waiting(c, r.kind) && (r.measured || r.reading))
+                  Padding(
+                    padding: const EdgeInsets.all(13),
+                    child: FittedBox(fit: BoxFit.scaleDown,
+                      child: Text(presentationText(AppLocalizations.of(c), r.value),
+                          style: F.n24.copyWith(color: P.of(c).ink))),
+                  )
+                else
+                  Icon(r.icon, size: 24, color: _vitalTint(r, c)),
               ]),
             ),
           ),
@@ -2244,14 +2265,15 @@ class _RingText extends StatelessWidget {
         ? CrossAxisAlignment.center
         : CrossAxisAlignment.start;
     return Column(crossAxisAlignment: cross, children: [
-      Text(r.label.toUpperCase(),
-          style: F.over.copyWith(color: p.ink3), textAlign: align,
+      Text(r.label,
+          style: F.cap.copyWith(color: _vitalTint(r, c), fontWeight: FontWeight.w700), textAlign: align,
         ),
         Slow(section: r.kind, child: Column(crossAxisAlignment: cross, children: [
         const SizedBox(height: S.x1),
         // Absent reads as words, never as a dash and never as a zero, so it
         // takes the sentence weight rather than the numeral one.
-        Figure(
+        if (align != TextAlign.center || !(r.measured || r.reading))
+          Figure(
           presentationText(AppLocalizations.of(c), r.value),
           style: r.measured || r.reading
               ? F.n24.copyWith(color: r.provisional ? p.ink3 : p.ink)
@@ -3394,6 +3416,11 @@ class _HomeScreenState extends State<HomeScreen>
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('vital.', key: const ValueKey('vital-wordmark'),
+                  style: TextStyle(fontSize: 34, height: 1.1,
+                      letterSpacing: -1.6, fontWeight: FontWeight.w800,
+                      color: p.ink)),
+              const SizedBox(height: S.x2),
               Row(children: [
                 Flexible(
                   child: Text(
@@ -3443,6 +3470,36 @@ class _HomeScreenState extends State<HomeScreen>
             ),
       ),
 
+      // Keep the same three detail destinations even on the first day.
+          RingTrio(
+            key: const ValueKey('home-rings'),
+            d: d,
+            noScores: VitalsOnlyMode.instance.on,
+            onOpen: (k) => go(
+                c,
+                switch (k) {
+                  // A past day's rings open that day's screens: the number
+                  // tapped and the number shown must be the same day's.
+                  HomeRingKind.recovery =>
+                    ReadinessDetail(day: isToday ? null : _day,
+                  ),
+                  HomeRingKind.strain =>
+                    DayStrainDetail(day: isToday ? null : _day,
+                  ),
+                  // The night the ring was drawn from, not last night. Today
+                  // stays null even after the switcher steps back onto it:
+                  // today's ring is the held-over night, and only the default
+                  // pick resolves to that one.
+                  HomeRingKind.sleep => SleepDetail(day: isToday ? null : _day),
+                  HomeRingKind.restingHr => isToday || _day == null
+                      ? const MetricDetail('resting_hr')
+                      : metricDayScreen('resting_hr', _day!),
+                  HomeRingKind.hrv => isToday || _day == null
+                      ? const MetricDetail('hrv')
+                      : metricDayScreen('hrv', _day!),
+                }),
+          ),
+      const SizedBox(height: S.x3),
       if (bare) ...[
         const _RecoveryStallCard(),
         const DetectedActivitiesCard(),
@@ -3493,47 +3550,8 @@ class _HomeScreenState extends State<HomeScreen>
               ),
         ],
       ] else ...[
-        // ── the three rings ──
-        //
-        // Recovery, strain and sleep, each a door into its own screen. They
-        // render as long as ONE of them has something to draw — a trio of
-        // empty circles says less than the one written absence below, and the
-        // empty state is a DOOR, not a dead end. The pipeline records why
-        // readiness came back absent on every day it does — which input was
-        // missing, how many of your own nights are behind each one — and that
-        // diagnostic used to go nowhere but a Firebase breadcrumb. It belongs
-        // one tap away, on the Readiness screen: a wall of per-input
-        // diagnostics on Home makes the app read as broken.
-        if (mask || d.failedRings.isNotEmpty || RingTrio.has(d, noScores: VitalsOnlyMode.instance.on))
-          RingTrio(
-            key: const ValueKey('home-rings'),
-            d: d,
-            noScores: VitalsOnlyMode.instance.on,
-            onOpen: (k) => go(
-                c,
-                switch (k) {
-                  // A past day's rings open that day's screens: the number
-                  // tapped and the number shown must be the same day's.
-                  HomeRingKind.recovery =>
-                    ReadinessDetail(day: isToday ? null : _day,
-                  ),
-                  HomeRingKind.strain =>
-                    DayStrainDetail(day: isToday ? null : _day,
-                  ),
-                  // The night the ring was drawn from, not last night. Today
-                  // stays null even after the switcher steps back onto it:
-                  // today's ring is the held-over night, and only the default
-                  // pick resolves to that one.
-                  HomeRingKind.sleep => SleepDetail(day: isToday ? null : _day),
-                  HomeRingKind.restingHr => isToday || _day == null
-                      ? const MetricDetail('resting_hr')
-                      : metricDayScreen('resting_hr', _day!),
-                  HomeRingKind.hrv => isToday || _day == null
-                      ? const MetricDetail('hrv')
-                      : metricDayScreen('hrv', _day!),
-                }),
-          )
-        else if (VitalsOnlyMode.instance.on)
+        if (!mask && d.failedRings.isEmpty && !RingTrio.has(d, noScores: VitalsOnlyMode.instance.on))
+          if (VitalsOnlyMode.instance.on)
           // No resting HR, HRV or sleep to draw. The card below is about the
           // recovery score, which Vitals only does not show: say the vitals
           // are missing, with resting HR's own reason.

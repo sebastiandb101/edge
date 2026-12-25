@@ -246,6 +246,20 @@ File? _thaiFontFile() {
 }
 
 void main() {
+  testWidgets('VITAL keeps the three dials on day one without fake scores', (t) async {
+    await _rings(t, const HomeData(), locale: const Locale('es'));
+    final positions = <double>[];
+    for (final name in ['sleep', 'recovery', 'strain']) {
+      final dial = find.byKey(ValueKey('vital-dial-$name'));
+      expect(dial, findsOneWidget);
+      positions.add(t.getCenter(dial).dx);
+    }
+    expect(positions[0], lessThan(positions[1]));
+    expect(positions[1], lessThan(positions[2]));
+    expect(find.text('0%'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
   // ── 0. what "pressing" means (pure) ───────────────────────────────────────
   group('pressingRings', () {
     test('WHY: a healthy day explains nothing', () {
