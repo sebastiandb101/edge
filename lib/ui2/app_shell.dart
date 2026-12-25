@@ -316,11 +316,11 @@ class _KairosNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final background = dark ? const Color(0xff0a0c0e) : const Color(0xfff5f6f3);
-    final line = dark ? const Color(0xff323940) : const Color(0xffd9ddd8);
-    final selected = dark ? const Color(0xffd0ed88) : const Color(0xff3a6500);
-    final inactive = dark ? const Color(0xffa6b0b6) : const Color(0xff526360);
+    final p = KairosPalette.of(context);
+    final background = p.canvas;
+    final line = p.line;
+    final selected = p.accent;
+    final inactive = p.muted;
     return Material(
       color: background,
       child: SafeArea(top: false, child: Container(
@@ -329,7 +329,7 @@ class _KairosNavigation extends StatelessWidget {
           for (final d in ShellDomain.values)
             Expanded(child: Semantics(selected: d == current, button: true,
               label: d.title(context), excludeSemantics: true,
-              child: InkWell(onTap: () => onTap(d), child: Column(
+              child: Pressable(onTap: () => onTap(d), child: Column(
                 mainAxisSize: MainAxisSize.min, children: [
                   Container(width: 34, height: 2, color: d == current
                       ? selected : Colors.transparent),
@@ -338,9 +338,9 @@ class _KairosNavigation extends StatelessWidget {
                   const SizedBox(height: 5),
                   Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
                       child: Text(d.title(context), textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 10,
+                        style: kairosType(context, 10,
                           color: d == current ? selected : inactive,
-                          fontWeight: FontWeight.w600))),
+                          weight: FontWeight.w600))),
                   const SizedBox(height: 10),
                 ],
               )),

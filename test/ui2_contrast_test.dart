@@ -22,6 +22,20 @@ import 'package:openstrap_edge/ui2/theme.dart';
 const _aa = 4.5;
 
 void main() {
+  group('KAIROS independent palette text contrast', () {
+    for (final dark in [false, true]) {
+      final kp = KairosPalette(dark);
+      test('KAIROS dark=$dark · body and accent inks', () {
+        for (final bg in [kp.canvas, kp.panel]) {
+          for (final fg in [kp.ink, kp.muted, kp.accent, kp.sleep, kp.effort, kp.heart]) {
+            expect(P.contrast(fg, bg), greaterThanOrEqualTo(_aa));
+          }
+        }
+        expect(P.contrast(kp.actionInk, kp.accent), greaterThanOrEqualTo(_aa));
+      });
+    }
+  });
+
   final themes = {'light': const P(false), 'dark': const P(true)};
 
   // The tokens' own luminance/contrast maths, checked against the two anchors

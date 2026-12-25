@@ -355,6 +355,9 @@ const _notComponents = {
   'PairBandView',
   'PairChoiceSheet', 'PairStepRow', 'TextLinkButton', 'ChoiceRow',
   'DeviceSlotCard',
+  // KAIROS landing pages are full database/lifecycle screens, covered by
+  // kairos_brand_preview_test.dart at phone widths in populated/empty states.
+  'KairosPage',
   // tabs and drill-downs
   'HomeScreen', 'HealthScreen', 'WorkoutScreen', 'NutritionScreen',
   'WellnessScreen', 'CycleTab', 'MetricDetail', 'ReadinessDetail',

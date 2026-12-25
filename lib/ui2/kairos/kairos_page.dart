@@ -1,6 +1,6 @@
-/// KAIROS's independent front end. OpenStrap supplies the local data and
-/// existing workout/capture engines; the four landing pages below do not
-/// embed or restyle the upstream screens.
+// KAIROS's independent front end. OpenStrap supplies the local data and
+// existing workout/capture engines; the four landing pages below do not
+// embed or restyle the upstream screens.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -33,6 +33,8 @@ import '../screens/sleep_detail.dart';
 import '../screens/sleep_tab.dart';
 import '../screens/workout_screen.dart' show WorkoutScreen, activityHost;
 import '../app_shell.dart';
+import '../theme.dart';
+import '../grammar.dart' show Pressable;
 import '../charts.dart' show SleepStage;
 
 /// A data-only seam also used by widget tests. Fixtures never enter storage.
@@ -127,29 +129,6 @@ String _clock(num? ts) => ts == null || !ts.isFinite
     ? '—'
     : DateFormat('HH:mm').format(
         DateTime.fromMillisecondsSinceEpoch(ts.round() * 1000));
-
-class _Palette {
-  final bool dark;
-  _Palette(BuildContext c) : dark = Theme.of(c).brightness == Brightness.dark;
-  Color get canvas => dark ? const Color(0xff0a0c0e) : const Color(0xfff5f6f3);
-  Color get panel => dark ? const Color(0xff15191d) : Colors.white;
-  Color get line => dark ? const Color(0xff323940) : const Color(0xffd9ddd8);
-  Color get ink => dark ? const Color(0xfff4f6f4) : const Color(0xff141b1b);
-  Color get muted => dark ? const Color(0xffa6b0b6) : const Color(0xff526360);
-  Color get accent => dark ? const Color(0xffd0ed88) : const Color(0xff3a6500);
-  Color get sleep => dark ? const Color(0xff8fcbe2) : const Color(0xff16617a);
-  Color get effort => dark ? const Color(0xffe8b98b) : const Color(0xff8a4610);
-  Color get heart => dark ? const Color(0xffeea4a1) : const Color(0xffa63232);
-  Color get actionInk => dark ? const Color(0xff152000) : Colors.white;
-}
-
-/// Typography deliberately separate from the upstream token system. Text
-/// remains responsive to the user's iOS accessibility settings.
-TextStyle _type(BuildContext c, double size,
-    {Color? color, FontWeight weight = FontWeight.w500, double? spacing}) {
-  return TextStyle(fontSize: size, height: 1.18, fontWeight: weight,
-      color: color ?? _Palette(c).ink, letterSpacing: spacing);
-}
 
 class KairosPage extends StatefulWidget {
   final ShellDomain domain;
@@ -283,7 +262,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
 
   @override
   Widget build(BuildContext c) {
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     final data = _data;
     final title = switch (widget.domain) {
       ShellDomain.today => _t(c, 'Hoy', 'Today'),
@@ -351,7 +330,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
 
   Widget _today(BuildContext c, KairosSnapshot data) {
     final d = data.home;
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     final noScores = VitalsOnlyMode.instance.on;
     final sleep = _reading(d.sleepMin);
     final need = _reading(d.sleepNeedMin);
@@ -444,7 +423,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
   Widget _sleep(BuildContext c, KairosSnapshot data) {
     final d = data.sleep;
     final n = d.night;
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     final duration = n['duration_min'] is num ? n['duration_min'] as num : null;
     final eff = n['efficiency'] is num ? n['efficiency'] as num : null;
     final bed = n['in_bed_min'] is num ? n['in_bed_min'] as num : null;
@@ -454,14 +433,14 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_t(c, 'TIEMPO DORMIDO', 'TIME ASLEEP'),
-            style: _type(c, 12, color: p.muted, spacing: 1.2)),
+            style: kairosType(c, 12, color: p.muted, spacing: 1.2)),
         const SizedBox(height: 8),
         Text(_mins(duration), key: const ValueKey('kairos-sleep-total'),
-            style: _type(c, 43, color: p.sleep, weight: FontWeight.w700)),
+            style: kairosType(c, 43, color: p.sleep, weight: FontWeight.w700)),
         const SizedBox(height: 8),
         Text(start == null || end == null
             ? _t(c, 'Sin registro de horario', 'No recorded schedule')
-            : '${_clock(start)}  —  ${_clock(end)}', style: _type(c, 15)),
+            : '${_clock(start)}  —  ${_clock(end)}', style: kairosType(c, 15)),
         const SizedBox(height: 20),
         _AdaptivePair(first: _SmallStat(
             _t(c, 'En cama', 'In bed'), _mins(bed)),
@@ -479,8 +458,8 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
                 child: CustomPaint(painter: _SleepTrace(d.stages, p)))),
           const SizedBox(height: 8),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text(_clock(start), style: _type(c, 11, color: p.muted)),
-            Text(_clock(end), style: _type(c, 11, color: p.muted)),
+            Text(_clock(start), style: kairosType(c, 11, color: p.muted)),
+            Text(_clock(end), style: kairosType(c, 11, color: p.muted)),
           ]),
           const SizedBox(height: 12),
         ],
@@ -494,20 +473,20 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
             child: Row(children: [
               Container(width: 8, height: 8, color: item.$3),
               const SizedBox(width: 9),
-              Expanded(child: Text(item.$1, style: _type(c, 13))),
+              Expanded(child: Text(item.$1, style: kairosType(c, 13))),
               Text(_mins(n[item.$2] is num ? n[item.$2] as num : null),
-                style: _type(c, 14, weight: FontWeight.w600)),
+                style: kairosType(c, 14, weight: FontWeight.w600)),
             ])),
         if (d.stages.isEmpty)
           Text(_t(c, 'Sin cronología registrada.', 'No recorded timeline.'),
-              style: _type(c, 12, color: p.muted)),
+              style: kairosType(c, 12, color: p.muted)),
       ])),
       const SizedBox(height: 20),
       if (history.isNotEmpty)
         _Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
             children: [
           Text(_t(c, 'Noches previas registradas', 'Previous recorded nights'),
-              style: _type(c, 14, weight: FontWeight.w600)),
+              style: kairosType(c, 14, weight: FontWeight.w600)),
           const SizedBox(height: 18),
           SizedBox(height: 75, child: CustomPaint(
               painter: _HistoryBars(history.map<double?>((v) => v).toList(), p.sleep, p.line),
@@ -515,7 +494,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
           const SizedBox(height: 8),
           Text(_t(c, '${history.length} noches anteriores · sin rellenar fechas ausentes',
               '${history.length} prior nights · missing dates not imputed'),
-              style: _type(c, 11, color: p.muted)),
+              style: kairosType(c, 11, color: p.muted)),
         ])),
       if (history.isNotEmpty) const SizedBox(height: 20),
       _ActionRow(icon: Icons.nights_stay_outlined,
@@ -536,18 +515,18 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
 
   Widget _activity(BuildContext c, KairosSnapshot data) {
     final d = data.home;
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     final steps = _reading(d.steps);
     final strain = _reading(d.strain);
     final noScores = VitalsOnlyMode.instance.on;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(_t(c, 'CARGA DE HOY', 'TODAY’S LOAD'),
-            style: _type(c, 12, spacing: 1.1, color: p.muted)),
+            style: kairosType(c, 12, spacing: 1.1, color: p.muted)),
         const SizedBox(height: 12),
         if (!noScores) ...[
           Text('${_num(strain, decimals: 1)} / 21',
-              style: _type(c, 36, color: p.effort, weight: FontWeight.w700)),
+              style: kairosType(c, 36, color: p.effort, weight: FontWeight.w700)),
           const SizedBox(height: 10),
           _Meter(value: strain == null ? null : strain / 21, color: p.effort),
           const SizedBox(height: 20),
@@ -560,10 +539,10 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
           key: const ValueKey('kairos-start-workout'),
           style: FilledButton.styleFrom(backgroundColor: p.accent,
               foregroundColor: p.actionInk, padding: const EdgeInsets.all(16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+              shape: RoundedRectangleBorder(borderRadius: KairosRadius.button)),
           onPressed: () => _picker(data), icon: const Icon(Icons.play_arrow_rounded),
           label: Text(_t(c, 'Iniciar entrenamiento', 'Start workout'),
-              style: _type(c, 15, color: p.actionInk, weight: FontWeight.w700))),
+              style: kairosType(c, 15, color: p.actionInk, weight: FontWeight.w700))),
       ])),
       const SizedBox(height: 20),
       _Heading(_t(c, 'Herramientas', 'Tools')),
@@ -597,13 +576,13 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
                   children: [
                 Text(activityByName(row['type']?.toString())?.displayName(c) ??
                     row['type']?.toString() ?? _t(c, 'Actividad', 'Activity'),
-                    style: _type(c, 14, weight: FontWeight.w600)),
+                    style: kairosType(c, 14, weight: FontWeight.w600)),
                 Text(DateFormat('d MMM · HH:mm', _es(c) ? 'es' : 'en').format(
                     DateTime.fromMillisecondsSinceEpoch((row['start_ts'] as num).round() * 1000)),
-                    style: _type(c, 11, color: p.muted)),
+                    style: kairosType(c, 11, color: p.muted)),
               ])),
               Text(_mins(row['duration_min'] is num ? row['duration_min'] as num : null),
-                  style: _type(c, 14, weight: FontWeight.w600)),
+                  style: kairosType(c, 14, weight: FontWeight.w600)),
             ]),
             const SizedBox(height: 12),
           ],
@@ -618,7 +597,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
 
   Widget _health(BuildContext c, KairosSnapshot data) {
     final d = data.health;
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     final date = heldOverNightOf(d.today) ??
         (d.today['status'] is Map ? (d.today['status'] as Map)['today_day']?.toString() : null);
     final noScores = VitalsOnlyMode.instance.on;
@@ -632,17 +611,17 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(date == null ? _t(c, 'Sin noche registrada', 'No recorded night')
           : _t(c, 'Lecturas de ${_day(c, date)}', 'Readings from ${_day(c, date)}'),
-          style: _type(c, 12, color: p.muted)),
+          style: kairosType(c, 12, color: p.muted)),
       const SizedBox(height: 12),
       for (final r in rows) ...[
         _Panel(onTap: () => _open(MetricDetail(r.$4)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(r.$1, style: _type(c, 14, weight: FontWeight.w600)),
+            Text(r.$1, style: kairosType(c, 14, weight: FontWeight.w600)),
             const SizedBox(height: 8),
             Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
               Text(_num(_reading(r.$2), decimals: r.$6),
-                  style: _type(c, 32, color: r.$5, weight: FontWeight.w700)),
-              Text(r.$3, style: _type(c, 12, color: p.muted)),
+                  style: kairosType(c, 32, color: r.$5, weight: FontWeight.w700)),
+              Text(r.$3, style: kairosType(c, 12, color: p.muted)),
             ]),
             const SizedBox(height: 12),
             if (d.spark(r.$4, 14).any((v) => v != null)) ...[
@@ -651,9 +630,9 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
                   child: const SizedBox.expand())),
               const SizedBox(height: 5),
               Text(_t(c, 'Últimos 14 días', 'Last 14 days'),
-                  style: _type(c, 11, color: p.muted)),
+                  style: kairosType(c, 11, color: p.muted)),
             ] else Text(_t(c, 'Sin tendencia', 'No trend yet'),
-                style: _type(c, 11, color: p.muted)),
+                style: kairosType(c, 11, color: p.muted)),
           ])),
         const SizedBox(height: 10),
       ],
@@ -672,7 +651,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
       const SizedBox(height: 12),
       Text(_t(c, 'Las puntuaciones son estimaciones de bienestar, no diagnósticos médicos.',
           'Scores are wellness estimates, not medical diagnoses.'),
-          style: _type(c, 12, color: p.muted)),
+          style: kairosType(c, 12, color: p.muted)),
     ]);
   }
 }
@@ -684,17 +663,17 @@ class _Masthead extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     return Row(children: [
-      ClipRRect(borderRadius: BorderRadius.circular(8),
+      ClipRRect(borderRadius: KairosRadius.image,
           child: Image.asset('assets/images/icon.png', width: 38, height: 38,
               cacheWidth: 114, semanticLabel: 'KAIROS')),
       const SizedBox(width: 12),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-        Text('KAIROS', style: _type(c, 11, color: p.muted,
+        Text('KAIROS', style: kairosType(c, 11, color: p.muted,
             weight: FontWeight.w700, spacing: 2.0)),
-        Text(title, style: _type(c, 23, weight: FontWeight.w700)),
+        Text(title, style: kairosType(c, 23, weight: FontWeight.w700)),
       ])),
       IconButton(tooltip: _t(c, 'Ajustes y dispositivos', 'Settings and devices'),
           onPressed: onProfile, icon: Icon(Icons.tune_rounded, color: p.ink)),
@@ -731,28 +710,28 @@ class _ConnectionLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     return Container(
       padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
       decoration: BoxDecoration(border: Border.all(color: p.line),
-          borderRadius: BorderRadius.circular(10)),
+          borderRadius: KairosRadius.button),
       child: Row(children: [
         Icon(Icons.watch_outlined, color: connected ? p.accent : p.muted, size: 20),
         const SizedBox(width: 10),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Wrap(spacing: 7, runSpacing: 3, children: [
             Text(paired ? _t(c, 'Banda', 'Band') : _t(c, 'Sin banda', 'No band'),
-                style: _type(c, 13, weight: FontWeight.w700)),
+                style: kairosType(c, 13, weight: FontWeight.w700)),
             if (battery != null) Text('${battery!.round()}%',
-                style: _type(c, 12, color: p.muted)),
+                style: kairosType(c, 12, color: p.muted)),
             if (live != null && connected) Text('${live!} ppm · LIVE',
-                style: _type(c, 12, color: p.accent)),
+                style: kairosType(c, 12, color: p.accent)),
           ]),
           Text(syncing ? _t(c, 'Sincronizando…', 'Syncing…')
               : date == null ? _t(c, 'Sin fecha de datos', 'No data timestamp')
               : _t(c, 'Datos hasta ${DateFormat('d MMM HH:mm', _es(c) ? 'es' : 'en').format(date!.toLocal())}',
                   'Data to ${DateFormat('d MMM HH:mm', 'en').format(date!.toLocal())}'),
-              style: _type(c, 11, color: p.muted)),
+              style: kairosType(c, 11, color: p.muted)),
         ])),
         IconButton(onPressed: syncing ? null : onSync,
             tooltip: _t(c, 'Sincronizar banda', 'Sync band'),
@@ -773,9 +752,9 @@ class _DateStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     final selected = current ?? latestLabel ?? label;
-    final sorted = {if (latestLabel != null) latestLabel!, ...days}.toList()
+    final sorted = {?latestLabel, ...days}.toList()
       ..sort((a, b) => b.compareTo(a));
     final i = selected == null ? -1 : sorted.indexOf(selected);
     return Row(children: [
@@ -783,7 +762,7 @@ class _DateStrip extends StatelessWidget {
           onPressed: i >= 0 && i + 1 < sorted.length ? () => onPick(sorted[i + 1]) : null,
           icon: const Icon(Icons.chevron_left)),
       Expanded(child: Center(child: Text(_day(c, label ?? selected),
-          style: _type(c, 14, color: p.muted, weight: FontWeight.w600),
+          style: kairosType(c, 14, color: p.muted, weight: FontWeight.w600),
           textAlign: TextAlign.center))),
       IconButton(tooltip: _t(c, 'Día siguiente', 'Next day'),
           onPressed: i > 0 ? () => onPick(i == 1 ? null : sorted[i - 1]) : null,
@@ -799,11 +778,11 @@ class _Panel extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     return Material(
       color: p.panel, shape: RoundedRectangleBorder(
-        side: BorderSide(color: p.line), borderRadius: BorderRadius.circular(12)),
-      child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: p.line), borderRadius: KairosRadius.panel),
+      child: Pressable(onTap: onTap,
         child: Padding(padding: const EdgeInsets.all(15), child: child)),
     );
   }
@@ -814,7 +793,7 @@ class _Heading extends StatelessWidget {
   const _Heading(this.title);
   @override
   Widget build(BuildContext c) =>
-      Text(title, style: _type(c, 18, weight: FontWeight.w700));
+      Text(title, style: kairosType(c, 18, weight: FontWeight.w700));
 }
 
 class _RecoveryHero extends StatelessWidget {
@@ -827,7 +806,7 @@ class _RecoveryHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     final state = value == null
         ? nightsLeft == null
           ? _t(c, 'Sin puntuación', 'Not scored')
@@ -838,12 +817,12 @@ class _RecoveryHero extends StatelessWidget {
       child: Row(children: [
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_t(c, 'RECUPERACIÓN', 'RECOVERY'),
-              style: _type(c, 12, color: p.accent, weight: FontWeight.w700, spacing: 1)),
+              style: kairosType(c, 12, color: p.accent, weight: FontWeight.w700, spacing: 1)),
           const SizedBox(height: 10),
           Text(_num(value), key: const ValueKey('kairos-recovery-number'),
-              style: _type(c, 45, weight: FontWeight.w700)),
+              style: kairosType(c, 45, weight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text(state, style: _type(c, 13, color: p.muted)),
+          Text(state, style: kairosType(c, 13, color: p.muted)),
           const SizedBox(height: 10),
           Icon(Icons.arrow_outward_rounded, size: 17, color: p.accent),
         ])),
@@ -883,18 +862,18 @@ class _MeasureTile extends StatelessWidget {
     this.unit, this.foot, this.progress, this.onTap});
   @override
   Widget build(BuildContext c) {
-    final p = _Palette(c);
+    final p = KairosPalette.of(c);
     return _Panel(onTap: onTap, child: Column(crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-      Text(title, style: _type(c, 13, color: p.muted)),
+      Text(title, style: kairosType(c, 13, color: p.muted)),
       const SizedBox(height: 8),
-      Text(value, style: _type(c, 25, color: accent, weight: FontWeight.w700)),
-      if (unit != null) Text(unit!, style: _type(c, 11, color: p.muted)),
+      Text(value, style: kairosType(c, 25, color: accent, weight: FontWeight.w700)),
+      if (unit != null) Text(unit!, style: kairosType(c, 11, color: p.muted)),
       if (progress != null) ...[
         const SizedBox(height: 9), _Meter(value: progress, color: accent),
       ],
       if (foot != null) ...[
-        const SizedBox(height: 6), Text(foot!, style: _type(c, 11, color: p.muted)),
+        const SizedBox(height: 6), Text(foot!, style: kairosType(c, 11, color: p.muted)),
       ],
     ]));
   }
@@ -906,9 +885,9 @@ class _SmallStat extends StatelessWidget {
   @override
   Widget build(BuildContext c) => Column(crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(title, style: _type(c, 12, color: _Palette(c).muted)),
+        Text(title, style: kairosType(c, 12, color: KairosPalette.of(c).muted)),
         const SizedBox(height: 6),
-        Text(value, style: _type(c, 18, weight: FontWeight.w600)),
+        Text(value, style: kairosType(c, 18, weight: FontWeight.w600)),
       ]);
 }
 
@@ -917,9 +896,9 @@ class _Meter extends StatelessWidget {
   final Color color;
   const _Meter({required this.value, required this.color});
   @override
-  Widget build(BuildContext c) => ClipRRect(borderRadius: BorderRadius.circular(2),
+  Widget build(BuildContext c) => ClipRRect(borderRadius: KairosRadius.small,
     child: LinearProgressIndicator(value: value?.clamp(0.0, 1.0).toDouble() ?? 0,
-        minHeight: 4, color: color, backgroundColor: _Palette(c).line));
+        minHeight: 4, color: color, backgroundColor: KairosPalette.of(c).line));
 }
 
 class _ActionRow extends StatelessWidget {
@@ -929,13 +908,13 @@ class _ActionRow extends StatelessWidget {
   const _ActionRow({required this.icon, required this.label, required this.onTap});
   @override
   Widget build(BuildContext c) {
-    final p = _Palette(c);
-    return InkWell(onTap: onTap, child: Container(
+    final p = KairosPalette.of(c);
+    return Pressable(onTap: onTap, child: Container(
       padding: const EdgeInsets.symmetric(vertical: 15),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: p.line))),
       child: Row(children: [
         Icon(icon, color: p.accent, size: 21), const SizedBox(width: 12),
-        Expanded(child: Text(label, style: _type(c, 14, weight: FontWeight.w600))),
+        Expanded(child: Text(label, style: kairosType(c, 14, weight: FontWeight.w600))),
         const SizedBox(width: 8), Icon(Icons.chevron_right, color: p.muted, size: 19),
       ]),
     ));
@@ -950,10 +929,10 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext c) => _Panel(child: Column(
     crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(message, style: _type(c, 13, color: _Palette(c).muted)),
+      Text(message, style: kairosType(c, 13, color: KairosPalette.of(c).muted)),
       if (action != null && onTap != null)
-        TextButton(onPressed: onTap, child: Text(action!, style: _type(c, 13,
-            color: _Palette(c).accent, weight: FontWeight.w700))),
+        TextButton(onPressed: onTap, child: Text(action!, style: kairosType(c, 13,
+            color: KairosPalette.of(c).accent, weight: FontWeight.w700))),
     ]));
 }
 
@@ -980,7 +959,7 @@ class _Arc extends CustomPainter {
 
 class _SleepTrace extends CustomPainter {
   final List<SleepStage?> stages;
-  final _Palette p;
+  final KairosPalette p;
   _SleepTrace(this.stages, this.p);
   @override
   void paint(Canvas canvas, Size size) {
