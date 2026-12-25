@@ -56,7 +56,7 @@ jobs:
       - name: Verify color contrast and home screen
         if: ${{ !cancelled() }}
         run: |
-          flutter test --concurrency=1 test/ui2_contrast_test.dart test/ui2_tokens_test.dart test/home_ring_card_test.dart test/home_sleep_ring_widget_test.dart test/kairos_brand_preview_test.dart
+          flutter test --concurrency=1 test/ui2_contrast_test.dart test/ui2_tokens_test.dart test/home_ring_card_test.dart test/home_sleep_ring_widget_test.dart test/kairos_brand_preview_test.dart test/ui2/guide_icon_fonts_test.dart
 
       - name: Save rendered KAIROS previews
         uses: actions/upload-artifact@v4

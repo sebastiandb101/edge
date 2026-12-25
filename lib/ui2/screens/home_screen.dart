@@ -1113,8 +1113,12 @@ class RingTrio extends StatelessWidget {
   /// place of the Recovery and Strain scores. Sleep stays.
   final bool noScores;
 
+  /// Home lays the dials directly on the canvas. Detail screens retain the reasons.
+  final bool dashboard;
+
   const RingTrio(
-      {super.key, required this.d, this.onOpen, this.noScores = false});
+      {super.key, required this.d, this.onOpen, this.noScores = false,
+        this.dashboard = false});
 
   static List<HomeRingKind> _kinds(bool noScores) => noScores
       ? const [HomeRingKind.restingHr, HomeRingKind.hrv, HomeRingKind.sleep]
@@ -1199,14 +1203,18 @@ class RingTrio extends StatelessWidget {
         ),
     ];
     final slot = [
-      for (final (i, row) in rows.take(2).indexed) ...[
+      for (final (i, row) in rows.take(dashboard && rings.every((r) => r.why != null) ? 0 : 2).indexed) ...[
         SizedBox(height: i == 0 ? S.x3 : S.x2),
         row,
       ],
     ];
 
     return Surface(
-      elevation: 2,
+      color: dashboard ? P.of(c).bg : null,
+      elevation: dashboard ? 0 : 2,
+      pad: dashboard
+          ? const EdgeInsets.symmetric(vertical: S.x3)
+          : const EdgeInsets.all(S.x4),
       child: Column(children: [
         // Rows replace columns by locale, text scale and width only, never by
         // the day's data: an empty card and a loaded one are the same layout.
@@ -2115,9 +2123,9 @@ class _Dial extends StatelessWidget {
 Color _vitalTint(_RingState r, BuildContext c) {
   final palette = P.of(c);
   return switch (r.kind) {
-    HomeRingKind.sleep => palette.on(C.indigo),
-    HomeRingKind.recovery => palette.on(C.green),
-    HomeRingKind.strain => palette.on(C.orange),
+    HomeRingKind.sleep => palette.on(C.blue),
+    HomeRingKind.recovery => palette.on(r.color),
+    HomeRingKind.strain => palette.on(C.purple),
     _ => r.ink(P.of(c)),
   };
 }
@@ -3282,6 +3290,7 @@ class _HomeScreenState extends State<HomeScreen>
       RingTrio(
             key: const ValueKey('home-rings'),
             d: d,
+            dashboard: true,
             noScores: VitalsOnlyMode.instance.on,
             onOpen: (k) => go(
                 c,
@@ -3866,6 +3875,28 @@ class _HomeScreenState extends State<HomeScreen>
             d.pendingRings.contains(HomeRingKind.restingHr) ||
             d.failedRings.contains(HomeRingKind.restingHr),
       );
+    }
+    // KAIROS exposes the overnight RMSSD reading directly in scores mode too.
+    // HomeData already excludes a held-over night. Honor the dedicated HRV
+    // section and never present a failed or provisional read as a settled one.
+    final hrv = Shown.data<HomeData>(c, HomeRingKind.hrv) ?? d;
+    if (!noScores &&
+        !pending &&
+        !Shown.waiting(c, HomeRingKind.hrv) &&
+        !d.failedRings.contains(HomeRingKind.hrv) &&
+        !hrv.failedRings.contains(HomeRingKind.hrv) &&
+        !hrv.hrvProvisional &&
+        hrv.hrv.value != null) {
+      cards.add(SignalCard(
+        LucideIcons.activity,
+        C.teal,
+        l?.healthRowHrv ?? 'HRV',
+        displayFixed(hrv.hrv.value!, 0),
+        unit: 'ms',
+        sub: 'RMSSD',
+        section: HomeRingKind.hrv,
+        onTap: () => go(c, detail('hrv')),
+      ));
     }
     // Steps keeps its tile whether or not a counter reported. Zero steps is a
     // real reading — an unmoved counter — and it renders as 0, not as absence.
