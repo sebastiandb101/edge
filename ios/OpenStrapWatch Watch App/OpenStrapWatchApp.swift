@@ -64,8 +64,8 @@ struct Palette {
     onBad: Color(hex: 0xB9393E), onNone: Color(hex: 0x606B80))
 
   static let dark = Palette(
-    bg: Color(hex: 0x0B1017), surface: Color(hex: 0x151C26),
-    surfaceAlt: Color(hex: 0x1D2632), divider: Color(hex: 0x232D3B),
+    bg: Color(hex: 0x101316), surface: Color(hex: 0x191D21),
+    surfaceAlt: Color(hex: 0x22272D), divider: Color(hex: 0x30373E),
     ink: Color(hex: 0xF1F5F9), inkSoft: Color(hex: 0x94A3B8), inkMuted: Color(hex: 0x7F8DA0),
     onHome: Color(hex: 0x22C55E), homeWash: Color(hex: 0x173A30),
     onGood: Color(hex: 0x22C55E), onWarn: Color(hex: 0xF87F2A),
@@ -108,6 +108,10 @@ struct WatchGlanceView: View {
 
       ScrollView {
         VStack(spacing: 12) {
+          Text("KAIROS")
+            .font(.system(size: 13, weight: .semibold))
+            .tracking(2)
+            .foregroundStyle(p.ink)
           if !m.fresh { empty } else if m.vitalsOnly {
             // Settings › Vitals only: no recovery hero, no strain. The
             // readings, and last night against your average time asleep.
@@ -152,7 +156,7 @@ struct WatchGlanceView: View {
       Text(m.hasData ? String(localized: "No recent data") : String(localized: "No data yet"))
         .font(.system(size: 16, weight: .semibold, design: .rounded))
         .foregroundStyle(p.ink)
-      Text("Open OpenStrap on your iPhone and sync your band.")
+      Text("Open KAIROS on your iPhone and sync your band.")
         .font(.system(size: 12))
         .multilineTextAlignment(.center)
         .foregroundStyle(p.inkSoft)

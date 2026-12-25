@@ -50,7 +50,7 @@ enum OpenStrapShared {
   /// Recovery and Strain questions say so rather than "not scored yet".
   static var vitalsOnly: Bool { defaults()?.object(forKey: "vitals_only") as? Bool ?? false }
   static var scoresHidden: String {
-    String(localized: "Vitals only is on, so OpenStrap isn't showing scores.")
+    String(localized: "Vitals only is on, so KAIROS isn't showing scores.")
   }
   static var hrv: Int { defaults()?.object(forKey: "hrv") as? Int ?? -1 }
   static var rhr: Int { defaults()?.object(forKey: "rhr") as? Int ?? -1 }
@@ -68,7 +68,7 @@ enum OpenStrapShared {
     return f.string(from: TimeInterval(sleepMin * 60)) ?? "\(sleepMin)"
   }
   static var noData: String {
-    String(localized: "I don't have today's numbers yet. Open OpenStrap and sync your band.")
+    String(localized: "I don't have today's numbers yet. Open KAIROS and sync your band.")
   }
 
   /// What to say when the phone has today's snapshot but is holding one number
@@ -168,7 +168,7 @@ enum OpenStrapShared {
 @available(iOS 16.0, *)
 struct RecoveryIntent: AppIntent {
   static var title: LocalizedStringResource = "Check Recovery"
-  static var description = IntentDescription("Ask OpenStrap for today's recovery.")
+  static var description = IntentDescription("Ask KAIROS for today's recovery.")
   static var openAppWhenRun = false
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -190,7 +190,7 @@ struct RecoveryIntent: AppIntent {
 @available(iOS 16.0, *)
 struct StrainIntent: AppIntent {
   static var title: LocalizedStringResource = "Check Strain"
-  static var description = IntentDescription("Ask OpenStrap for today's strain.")
+  static var description = IntentDescription("Ask KAIROS for today's strain.")
   static var openAppWhenRun = false
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -209,7 +209,7 @@ struct StrainIntent: AppIntent {
 @available(iOS 16.0, *)
 struct SleepIntent: AppIntent {
   static var title: LocalizedStringResource = "Check Sleep"
-  static var description = IntentDescription("Ask OpenStrap how you slept.")
+  static var description = IntentDescription("Ask KAIROS how you slept.")
   static var openAppWhenRun = false
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -228,7 +228,7 @@ struct SleepIntent: AppIntent {
 struct GetNumbersIntent: AppIntent {
   static var title: LocalizedStringResource = "Get Today's Numbers"
   static var description = IntentDescription(
-    "Recovery, HRV, resting heart rate, sleep and strain from OpenStrap's latest sync, as JSON for your own Shortcuts. A number that isn't there is null.")
+    "Recovery, HRV, resting heart rate, sleep and strain from KAIROS's latest sync, as JSON for your own Shortcuts. A number that isn't there is null.")
   static var openAppWhenRun = false
 
   func perform() async throws -> some IntentResult & ReturnsValue<String> {
@@ -307,7 +307,7 @@ struct BuzzBandIntent: AppIntent {
 struct StartBreathingIntent: AppIntent {
   static var title: LocalizedStringResource = "Start Breathing Session"
   static var description = IntentDescription(
-    "Start a guided resonance-breathing session in OpenStrap.")
+    "Start a guided resonance-breathing session in KAIROS.")
   static var openAppWhenRun = true
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
@@ -329,7 +329,7 @@ struct StartBreathingIntent: AppIntent {
 struct EnableTomorrowAlarmIntent: AppIntent {
   static var title: LocalizedStringResource = "Enable Tomorrow's Alarm"
   static var description = IntentDescription(
-    "Turn on tomorrow's alarm at whatever time you already set for that weekday in OpenStrap.")
+    "Turn on tomorrow's alarm at whatever time you already set for that weekday in KAIROS.")
   static var openAppWhenRun = true
 
   func perform() async throws -> some IntentResult & ProvidesDialog {

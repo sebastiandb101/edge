@@ -89,6 +89,7 @@ import '../profile/profile.dart';
 import '../profile/wearable_numbers.dart'
     show WearableCellsCard, WearableReading, kHomeWearableRows;
 import '../ui2.dart';
+import '../kairos_brand.dart';
 import '../skeleton/async_section.dart';
 import '../guides/help_entry.dart';
 import 'ai_briefing.dart' show AiBriefingScreen;
@@ -3323,8 +3324,7 @@ class _HomeScreenState extends State<HomeScreen>
       return _refreshable(ListView(padding: pad, children: [
         const SizedBox(height: S.x8),
         Row(children: [
-          Expanded(child: Text('vital.', key: const ValueKey('vital-wordmark'),
-              style: F.t2.copyWith(color: p.ink, letterSpacing: -1.2, fontWeight: FontWeight.w800))),
+          const Expanded(child: KairosWordmark()),
           const ProfileAvatar(accent: C.domHome),
         ]),
         const SizedBox(height: S.x3),
@@ -3454,8 +3454,7 @@ class _HomeScreenState extends State<HomeScreen>
           Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('vital.', key: const ValueKey('vital-wordmark'),
-                  style: F.t2.copyWith(color: p.ink, letterSpacing: -1.2, fontWeight: FontWeight.w800)),
+              const KairosWordmark(),
               const SizedBox(height: S.x2),
               Row(children: [
                 Flexible(

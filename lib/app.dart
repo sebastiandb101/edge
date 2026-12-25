@@ -220,7 +220,7 @@ class _OpenStrapAppState extends State<OpenStrapApp> with WidgetsBindingObserver
       child: GuideDimScope(controller: _guideRunner.dim, child: MaterialApp(
       scrollBehavior: const GuideScrollBehavior(),
       navigatorKey: _navigatorKey,
-      title: 'OpenStrap',
+      title: 'KAIROS',
       debugShowCheckedModeBanner: false,
       // The palette is the design system's, the CHOICE is still the user's.
       theme: buildTheme(Brightness.light),
@@ -427,7 +427,7 @@ class _InitFailed extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('OpenStrap could not start',
+                Text('KAIROS could not start',
                     style: F.t2.copyWith(color: p.ink)),
                 const SizedBox(height: 8),
                 Text(

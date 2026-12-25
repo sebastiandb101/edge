@@ -1,4 +1,4 @@
-name: VITAL – verification and unsigned Apple build
+name: KAIROS – verification and unsigned Apple build
 
 on:
   push:
@@ -29,12 +29,41 @@ jobs:
         run: bash .github/scripts/check_sibling_pins.sh
       - name: Resolve dependencies
         run: flutter pub get
+      - name: Validate branded icon assets
+        run: |
+          python3 - <<'PY'
+          import json, struct
+          from pathlib import Path
+          runner = Path("ios/Runner/Assets.xcassets")
+          watch = Path("ios/OpenStrapWatch Watch App/Assets.xcassets/AppIcon.appiconset/icon_1024.png")
+          original = Path("assets/images/icon.png")
+          assert original.read_bytes() == watch.read_bytes()
+          assert original.read_bytes() == (runner / "AppIcon.appiconset/Icon-App-1024x1024@1x.png").read_bytes()
+          for catalog in (runner / "AppIcon.appiconset", runner / "AppIconBW.appiconset"):
+              for item in json.loads((catalog / "Contents.json").read_text())["images"]:
+                  filename = item.get("filename")
+                  if not filename:
+                      continue
+                  data = (catalog / filename).read_bytes()
+                  assert data[:8] == bytes.fromhex("89504e470d0a1a0a"), filename
+                  width, height, depth, color = struct.unpack(">IIBB", data[16:26])
+                  expected = round(float(item["size"].split("x")[0]) * float(item["scale"][:-1]))
+                  assert (width, height, depth, color) == (expected, expected, 8, 2), filename
+          print("KAIROS primary and alternate icons: RGB, valid dimensions and identical iPhone/Watch master.")
+          PY
       - name: Analyze
         run: flutter analyze
       - name: Verify color contrast and home screen
         if: ${{ !cancelled() }}
         run: |
-          flutter test --concurrency=1 test/ui2_contrast_test.dart test/ui2_tokens_test.dart test/home_ring_card_test.dart test/home_sleep_ring_widget_test.dart
+          flutter test --concurrency=1 test/ui2_contrast_test.dart test/ui2_tokens_test.dart test/home_ring_card_test.dart test/home_sleep_ring_widget_test.dart test/kairos_brand_preview_test.dart
+
+      - name: Save rendered KAIROS previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: kairos-rendered-previews
+          path: build/kairos-preview/*.png
+          if-no-files-found: error
 
   apple_unsigned:
     runs-on: macos-26-intel
@@ -71,15 +100,19 @@ jobs:
           with (root / "Info.plist").open("rb") as f:
               iphone = plistlib.load(f)
           assert iphone["CFBundleIdentifier"] == "com.sebastiandb101.vital", iphone["CFBundleIdentifier"]
-          assert iphone["CFBundleDisplayName"] == "VITAL", iphone["CFBundleDisplayName"]
+          assert iphone["CFBundleDisplayName"] == "KAIROS", iphone["CFBundleDisplayName"]
           watches = list((root / "Watch").glob("*.app"))
           assert len(watches) == 1, f"Expected one embedded watch app, found {len(watches)}"
           with (watches[0] / "Info.plist").open("rb") as f:
               watch = plistlib.load(f)
           assert watch["WKCompanionAppBundleIdentifier"] == iphone["CFBundleIdentifier"]
           assert watch["CFBundleIdentifier"] == iphone["CFBundleIdentifier"] + ".watchkitapp"
-          assert watch["CFBundleDisplayName"] == "VITAL"
-          print("iOS and watchOS bundle references verified.")
+          assert watch["CFBundleDisplayName"] == "KAIROS"
+          assert iphone["CFBundleShortVersionString"] == watch["CFBundleShortVersionString"] == "0.14.1"
+          assert iphone["CFBundleVersion"] == watch["CFBundleVersion"] == "87"
+          assert (root / "Assets.car").stat().st_size > 0
+          assert (watches[0] / "Assets.car").stat().st_size > 0
+          print("iOS and watchOS bundle names, versions, identifiers and compiled asset catalogs verified.")
           PY
       - name: Package unsigned test artifacts
         run: |
@@ -89,15 +122,15 @@ jobs:
           stage="$RUNNER_TEMP/vital-package"
           mkdir -p "$out" "$stage/Payload"
           cp -R "$app" "$stage/Payload/Runner.app"
-          (cd "$stage" && zip -qry "$out/VITAL-iphone-watch-UNSIGNED.ipa" Payload)
+          (cd "$stage" && zip -qry "$out/KAIROS-iphone-watch-UNSIGNED.ipa" Payload)
           # The normal free sideloaders do not reliably re-sign nested Watch apps.
           # Build a separate iPhone-only candidate without altering build output.
           rm -rf "$stage/Payload/Runner.app/Watch"
-          (cd "$stage" && zip -qry "$out/VITAL-iphone-only-UNSIGNED.ipa" Payload)
+          (cd "$stage" && zip -qry "$out/KAIROS-iphone-only-UNSIGNED.ipa" Payload)
       - name: Save unsigned development artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: vital-apple-unsigned
+          name: kairos-apple-unsigned
           path: ${{ runner.temp }}/vital-artifacts/*.ipa
           retention-days: 7
           if-no-files-found: error

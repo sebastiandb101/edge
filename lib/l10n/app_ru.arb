@@ -1,6 +1,6 @@
 {
   "@@locale": "ru",
-  "appTitle": "OpenStrap",
+  "appTitle": "KAIROS",
   "profileTitle": "Профиль",
   "profileMyDevices": "Мои устройства",
   "profileLanguage": "Язык",
@@ -16,7 +16,7 @@
   "coachChatgptUseTitle": "Использовать подписку ChatGPT",
   "coachChatgptUsingTitle": "Используется ваша подписка ChatGPT",
   "coachChatgptNotAllowedTitle": "Использование подписки не разрешено",
-  "coachChatgptBlurb": "Выполняйте допустимые ИИ-запросы в этом приложении за счёт лимита вашей подписки ChatGPT или баланса кредитов. OpenStrap никогда не берёт за это плату.",
+  "coachChatgptBlurb": "Выполняйте допустимые ИИ-запросы в этом приложении за счёт лимита вашей подписки ChatGPT или баланса кредитов. KAIROS никогда не берёт за это плату.",
   "coachChatgptCancelSignIn": "Отменить вход",
   "coachChatgptContinue": "Продолжить с ChatGPT",
   "coachChatgptManageUsage": "Управлять использованием",
@@ -388,7 +388,7 @@
   "devicesFindItByFeel": "Найти по вибрации",
   "devicesInstallImage": "Установить образ",
   "devicesInstallImageSub": "На ваш страх и риск",
-  "flashWarning": "Установка образа, который вы предоставляете сами, может безвозвратно повредить браслет, лишить его гарантии и вывести из строя. Отменить это из приложения нельзя. OpenStrap не предоставляет, не проверяет и не одобряет никакие образы, а OpenStrap и его участники не несут ответственности за любые потери или ущерб. Вы делаете это полностью на свой страх и риск.",
+  "flashWarning": "Установка образа, который вы предоставляете сами, может безвозвратно повредить браслет, лишить его гарантии и вывести из строя. Отменить это из приложения нельзя. KAIROS не предоставляет, не проверяет и не одобряет никакие образы, а KAIROS и его участники не несут ответственности за любые потери или ущерб. Вы делаете это полностью на свой страх и риск.",
   "flashAccept": "Я понимаю и принимаю риск",
   "flashFileInfo": "{name}\n{bytes} байт\nsha256 {sha}",
   "@flashFileInfo": {
@@ -2113,7 +2113,7 @@
   "coachNoDataTitle": "Пока нет данных для чтения",
   "coachNoModelsListed": "Сервис не предоставил список моделей. Введите название ниже.",
   "coachNotSetUp": "Не настроено",
-  "coachNotSetUpBody": "Выберите модель на своём компьютере или любого совместимого с OpenAI провайдера со своим ключом. Данные в любом случае не проходят через OpenStrap.",
+  "coachNotSetUpBody": "Выберите модель на своём компьютере или любого совместимого с OpenAI провайдера со своим ключом. Данные в любом случае не проходят через KAIROS.",
   "coachNotSetUpTitle": "Тренер не настроен",
   "coachPastChats": "ПРОШЛЫЕ ЧАТЫ",
   "coachPickModelFirst": "Сначала выберите или укажите модель.",
@@ -4620,7 +4620,7 @@
       }
     }
   },
-  "workoutDeleteBodyOwn": "Тренировка исчезнет из OpenStrap. Копия в {storeName}, если она есть, останется.",
+  "workoutDeleteBodyOwn": "Тренировка исчезнет из KAIROS. Копия в {storeName}, если она есть, останется.",
   "@workoutDeleteBodyOwn": {
     "placeholders": {
       "storeName": {
@@ -4628,7 +4628,7 @@
       }
     }
   },
-  "workoutDeleteBodyImported": "Тренировка исчезнет из OpenStrap и не будет импортирована снова. Оригинал в {storeName} останется.",
+  "workoutDeleteBodyImported": "Тренировка исчезнет из KAIROS и не будет импортирована снова. Оригинал в {storeName} останется.",
   "@workoutDeleteBodyImported": {
     "placeholders": {
       "storeName": {
@@ -5715,7 +5715,7 @@
   "settingsAppLockRowSub": "Запрашивать Face ID, отпечаток или код при открытии приложения",
   "settingsAppLockUnavailable": "Сначала настройте блокировку экрана на этом телефоне.",
   "settingsAppLockSaveFailed": "Не удалось изменить блокировку приложения. Попробуйте ещё раз.",
-  "appLockReason": "Разблокировать OpenStrap",
+  "appLockReason": "Разблокировать KAIROS",
   "appLockUnlock": "Разблокировать",
   "settingsContributeHealthDataRowTitle": "Передавать мои данные о здоровье",
   "settingsContributeHealthDataRowSub": "Загружает всю базу раз в день по Wi-Fi во время зарядки для улучшения алгоритмов",
@@ -5870,8 +5870,8 @@
   "settingsCopied": "Скопировано",
   "settingsCopyTheToken": "Скопировать токен",
   "bandStatusBluetoothDeniedTitle": "Bluetooth запрещён для приложения",
-  "bandStatusBluetoothDeniedReason": "Телефон не даёт OpenStrap использовать Bluetooth, поэтому подключиться нельзя. Разрешите Bluetooth для OpenStrap в настройках телефона.",
-  "bandStatusBluetoothDeniedFix": "Откройте «Настройки → OpenStrap» и разрешите Bluetooth",
+  "bandStatusBluetoothDeniedReason": "Телефон не даёт KAIROS использовать Bluetooth, поэтому подключиться нельзя. Разрешите Bluetooth для KAIROS в настройках телефона.",
+  "bandStatusBluetoothDeniedFix": "Откройте «Настройки → KAIROS» и разрешите Bluetooth",
   "bandStatusBluetoothOffTitle": "Bluetooth выключен",
   "bandStatusBluetoothOffReason": "Bluetooth телефона выключен, поэтому ни одно приложение не может связаться с браслетом. Он продолжает запись, данные не теряются.",
   "bandStatusBluetoothOffFix": "Включить Bluetooth",
@@ -6725,7 +6725,7 @@
   "supplementADoseIsDue1543e3": "Пора принять дозу.",
   "supplementALocalModelCanTake62d4a8": "Локальной модели может понадобиться время на загрузку перед первым ответом. По умолчанию 5 минут (300 с). Облачные провайдеры всегда используют 2 минуты.",
   "supplementALowConfidenceOverlayA9fbabe": "Оценка с низкой уверенностью: датчик на запястье не видит медленные волны мозга. Глубокий сон здесь определяется по стабильности пульса внутри NREM.",
-  "supplementAMinuteOfNotesTonightac2cf6": "Минута вечерних записей помогает OpenStrap узнать, что связано с вашим восстановлением.",
+  "supplementAMinuteOfNotesTonightac2cf6": "Минута вечерних записей помогает KAIROS узнать, что связано с вашим восстановлением.",
   "supplementAPossibleNapIsReady84b3cf": "Можно проверить возможный дневной сон.",
   "supplementAPossibleWorkoutIsReady2861bb": "Можно проверить возможную тренировку.",
   "supplementAStepGoalOf500f44746": "Цель по шагам должна быть от 500 до 100 000. Ничего не сохранено.",
@@ -6943,7 +6943,7 @@
   "supplementEveryDaya3fd74": "каждый день",
   "supplementFiguref85bdc": "график",
   "supplementG54fd17": "г",
-  "supplementIOSCanOnlyShowThe2139b2": "iOS показывает окно сопряжения, только пока приложение не использовало Bluetooth. Полностью закройте OpenStrap и откройте снова.",
+  "supplementIOSCanOnlyShowThe2139b2": "iOS показывает окно сопряжения, только пока приложение не использовало Bluetooth. Полностью закройте KAIROS и откройте снова.",
   "supplementKcal72037b": "ккал",
   "supplementKg138984": "кг",
   "supplementKm08ec69": "км",
@@ -7591,7 +7591,7 @@
       }
     }
   },
-  "iosUninstallUnpairsWarning": "На iOS удаление OpenStrap также снимает с телефона сопряжение всех браслетов и датчиков, сопряжённых здесь, поэтому другие приложения, включая приложение производителя, тоже их теряют.",
+  "iosUninstallUnpairsWarning": "На iOS удаление KAIROS также снимает с телефона сопряжение всех браслетов и датчиков, сопряжённых здесь, поэтому другие приложения, включая приложение производителя, тоже их теряют.",
   "logFoodEditTitle": "Изменить запись",
   "logFoodDateLabel": "Дата",
   "logFoodTimeLabel": "Время",
@@ -8327,8 +8327,8 @@
   "bandFirmwareLabel": "Прошивка браслета",
   "bandFirmwareUnavailable": "Недоступно",
   "whoopFirmwareWarningTitle": "Пользователям WHOOP: не подключайтесь снова к приложению WHOOP",
-  "whoopFirmwareWarningAction": "Если вы пользуетесь OpenStrap или другим приложением с открытым кодом либо планируете перейти на него позже, не подключайте браслет к официальному приложению WHOOP снова. Оно может автоматически установить обновления прошивки. Удалите или отключите приложение WHOOP, чтобы оно не обновляло ваш браслет.",
-  "whoopFirmwareWarningDetails": "В сообщениях о прошивках WHOOP 5.0 / MG 50.43.1.0 и 50.43.2.0 описывается заблокированный доступ к данным. Bluetooth при этом может подключаться. OpenStrap не может выпустить подписанный WHOOP токен членства, необходимый для разблокировки затронутых браслетов. Мы работаем над решением, но исправления пока нет.",
+  "whoopFirmwareWarningAction": "Если вы пользуетесь KAIROS или другим приложением с открытым кодом либо планируете перейти на него позже, не подключайте браслет к официальному приложению WHOOP снова. Оно может автоматически установить обновления прошивки. Удалите или отключите приложение WHOOP, чтобы оно не обновляло ваш браслет.",
+  "whoopFirmwareWarningDetails": "В сообщениях о прошивках WHOOP 5.0 / MG 50.43.1.0 и 50.43.2.0 описывается заблокированный доступ к данным. Bluetooth при этом может подключаться. KAIROS не может выпустить подписанный WHOOP токен членства, необходимый для разблокировки затронутых браслетов. Мы работаем над решением, но исправления пока нет.",
   "napAutoLogTitle": "Автоматически записывать явный дневной сон",
   "napAutoLogSub": "Обнаруженный дневной сон с убедительными признаками добавляется без запроса. Его по-прежнему можно изменить или удалить",
   "napAutoLogSaveFailed": "Не удалось сохранить настройку. Попробуйте ещё раз.",
@@ -8341,7 +8341,7 @@
     }
   },
   "bandStatusFirmwareLockedTitle": "Прошивка браслета, вероятно, удерживает его данные",
-  "bandStatusFirmwareLockedReason": "На этом браслете прошивка WHOOP 50.43: он может подключаться и отвечать приложению, но не передавать ни записи, ни пульс в реальном времени, пока на нём нет подписанного WHOOP токена подписки. Возможно, данные не приходят именно поэтому. OpenStrap не может выпустить такой токен. Всё, что уже сохранено здесь, в безопасности.",
+  "bandStatusFirmwareLockedReason": "На этом браслете прошивка WHOOP 50.43: он может подключаться и отвечать приложению, но не передавать ни записи, ни пульс в реальном времени, пока на нём нет подписанного WHOOP токена подписки. Возможно, данные не приходят именно поэтому. KAIROS не может выпустить такой токен. Всё, что уже сохранено здесь, в безопасности.",
   "bandStatusFirmwareLockedFix": "Если дело в прошивке, приложение изменить это не может, и сообщение исчезнет, как только браслет снова начнёт передавать записи",
   "pairResetWhoop5Step1": "Снимите браслет с руки и подождите, пока погаснут зелёные огоньки.",
   "pairResetWhoop5Step2": "Держите браслет за боковые стороны и сильно постукивайте двумя пальцами по верхней части, пока не будет мигать только синий. Если горят синий и белый вместе, продолжайте стучать, пока не останется только синий.",
@@ -9305,7 +9305,7 @@
       }
     }
   },
-  "notifSyncStaleBody": "Новых данных нет примерно {hours} ч. Откройте OpenStrap, чтобы переподключиться, — фоновая синхронизация могла остановиться.",
+  "notifSyncStaleBody": "Новых данных нет примерно {hours} ч. Откройте KAIROS, чтобы переподключиться, — фоновая синхронизация могла остановиться.",
   "@notifSyncStaleBody": {
     "description": "OS notification body when the band has not synced for several hours.",
     "placeholders": {
@@ -9907,7 +9907,7 @@
   "devicesPhoneCountingBodyVitals": "Телефон считает только шаги. Пульс, сон и температура недоступны, пока не подключён браслет.",
   "advancedIntroVitals": "Исследовательские представления тех же данных. Здесь ничего не меняет ваши показатели.",
   "notifMorningBriefVitalsBody": "Нажмите, чтобы увидеть сон и ночные показатели по сравнению с обычным.",
-  "notifJournalVitalsBody": "Минута заметок вечером поможет OpenStrap заметить закономерности в ваших показателях.",
+  "notifJournalVitalsBody": "Минута заметок вечером поможет KAIROS заметить закономерности в ваших показателях.",
   "notifWindDownVitalsBody": "Пора понемногу готовиться ко сну.",
   "homeComparisonUnavailable": "Сравнение недоступно",
   "workoutNoZonesNeedAgeBody": "Для зон пульса нужен ваш возраст, максимальный пульс, измеренный браслетом, или зоны, заданные вами. Укажите возраст в профиле или задайте свои зоны в разделе «Как определяются зоны», чтобы видеть здесь минуты в каждой зоне.",
@@ -10087,7 +10087,7 @@
     }
   },
   "guideCoachDataTitle": "Куда уходят мои данные?",
-  "guideCoachDataBody": "С моделью на вашем компьютере ваши вопросы и строки, которые читает тренер, идут по вашей сети Wi-Fi на этот компьютер. Если это облачная модель, которую отдаёт Ollama или LM Studio, они идут дальше её провайдеру. С ChatGPT или облачным провайдером они уходят прямо этому провайдеру, никогда не через OpenStrap. **{sent}** в меню тренера показывает данные, отправленные для текущего брифинга.",
+  "guideCoachDataBody": "С моделью на вашем компьютере ваши вопросы и строки, которые читает тренер, идут по вашей сети Wi-Fi на этот компьютер. Если это облачная модель, которую отдаёт Ollama или LM Studio, они идут дальше её провайдеру. С ChatGPT или облачным провайдером они уходят прямо этому провайдеру, никогда не через KAIROS. **{sent}** в меню тренера показывает данные, отправленные для текущего брифинга.",
   "@guideCoachDataBody": {
     "description": "Footer card body. {sent} is the coach menu row that shows what was sent.",
     "placeholders": {
@@ -10258,7 +10258,7 @@
   "@nudgeTelemetryTurnOffSemantics": {"description": "Screen reader label for the Turn off link on the diagnostics notice."},
   "bandNotifBuzzSubShort": "Браслет вибрирует, когда одно из приложений ниже присылает уведомление",
   "@bandNotifBuzzSubShort": {"description": "Sub line under the relay toggle on the band notifications screen"},
-  "bandNotifPermissionBodyShort": "Android запрашивает доступ к уведомлениям, чтобы OpenStrap понимал, какое приложение прислало уведомление.",
+  "bandNotifPermissionBodyShort": "Android запрашивает доступ к уведомлениям, чтобы KAIROS понимал, какое приложение прислало уведомление.",
   "@bandNotifPermissionBodyShort": {"description": "Body of the permission card on the band notifications screen"},
   "dataBackupFolderReset": "Резервные копии снова сохраняются в папку приложения.",
   "@dataBackupFolderReset": {"description": "Confirmation after resetting the backup folder to the default app folder."},

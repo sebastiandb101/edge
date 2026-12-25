@@ -19,10 +19,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 /// The icons compiled into the iOS asset catalog. The wire names are the
-/// `.appiconset` names — `null` is the primary icon, which is the colourful one.
+/// `.appiconset` names — `null` is the primary icon, which is the KAIROS dark one.
 enum AppIconChoice {
-  colourful(null, 'Colourful'),
-  blackAndWhite('AppIconBW', 'Black and white');
+  colourful(null, 'Dark'),
+  blackAndWhite('AppIconBW', 'Light');
 
   const AppIconChoice(this.wireName, this.label);
 

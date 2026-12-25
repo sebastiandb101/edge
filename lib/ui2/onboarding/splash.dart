@@ -12,7 +12,6 @@
 // moment the app is already slowest.
 
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../ui2.dart';
 
@@ -74,18 +73,17 @@ class _Cover extends StatelessWidget {
 
   @override
   Widget build(BuildContext c) {
-    final p = P.of(c);
-    // Material, not ColoredBox: the cover sits at MaterialApp.home, above every
-    // route, so its own text has no Material ancestor to inherit from and debug
-    // builds painted the missing-Material underline right across the wordmark.
     return Material(
-      color: p.bg,
+      color: Colors.black,
       child: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(LucideIcons.activity, size: 44, color: p.on(C.green)),
-          const SizedBox(height: S.x4),
-          Text('OpenStrap', style: F.t2.copyWith(color: p.ink)),
-        ]),
+        child: Image.asset(
+          'assets/images/icon.png',
+          key: const ValueKey('kairos-launch-mark'),
+          width: 208,
+          height: 208,
+          cacheWidth: 624,
+          semanticLabel: 'KAIROS',
+        ),
       ),
     );
   }

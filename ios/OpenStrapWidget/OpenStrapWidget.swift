@@ -273,7 +273,7 @@ struct OpenStrapWidgetEntryView: View {
       case .accessoryInline:
         Text(entry.snap.recovery.measured
              ? String(localized: "Recovery \(entry.snap.recovery.value)")
-             : "OpenStrap · \(entry.snap.recovery.value.lowercased())"
+             : "KAIROS · \(entry.snap.recovery.value.lowercased())"
                + (entry.snap.recovery.calibrating && !entry.snap.recovery.sub.isEmpty
                   ? " · \(entry.snap.recovery.sub.lowercased())" : ""))
       default: SmallView(snap: entry.snap)
@@ -289,7 +289,7 @@ struct OpenStrapWidget: Widget {
     StaticConfiguration(kind: kind, provider: Provider()) { entry in
       OpenStrapWidgetEntryView(entry: entry)
     }
-    .configurationDisplayName("OpenStrap")
+    .configurationDisplayName("KAIROS")
     .description("Recovery, strain and sleep at a glance.")
     .supportedFamilies([.systemSmall, .systemMedium,
                         .accessoryCircular, .accessoryRectangular, .accessoryInline])

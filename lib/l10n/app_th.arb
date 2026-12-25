@@ -1,6 +1,6 @@
 {
   "@@locale": "th",
-  "appTitle": "OpenStrap",
+  "appTitle": "KAIROS",
   "@appTitle": {
     "description": "App name shown in the OS task switcher / MaterialApp title."
   },
@@ -31,7 +31,7 @@
   "coachChatgptUseTitle": "ใช้แพ็กเกจ ChatGPT ของคุณ",
   "coachChatgptUsingTitle": "กำลังใช้แพ็กเกจ ChatGPT ของคุณ",
   "coachChatgptNotAllowedTitle": "ไม่ได้อนุญาตให้ใช้แพ็กเกจ",
-  "coachChatgptBlurb": "ทำคำขอ AI ที่เข้าเกณฑ์ในแอปนี้ด้วยปริมาณการใช้งานที่รวมอยู่ในแพ็กเกจ ChatGPT หรือยอดเครดิตของคุณ OpenStrap ไม่เคยเรียกเก็บเงินสำหรับส่วนนี้",
+  "coachChatgptBlurb": "ทำคำขอ AI ที่เข้าเกณฑ์ในแอปนี้ด้วยปริมาณการใช้งานที่รวมอยู่ในแพ็กเกจ ChatGPT หรือยอดเครดิตของคุณ KAIROS ไม่เคยเรียกเก็บเงินสำหรับส่วนนี้",
   "coachChatgptCancelSignIn": "ยกเลิกการลงชื่อเข้าใช้",
   "coachChatgptContinue": "ดำเนินการต่อด้วย ChatGPT",
   "coachChatgptManageUsage": "จัดการการใช้งาน",
@@ -998,7 +998,7 @@
   "devicesFindItByFeel": "หาตำแหน่งจากแรงสั่น",
   "devicesInstallImage": "ติดตั้งอิมเมจ",
   "devicesInstallImageSub": "ใช้ด้วยความเสี่ยงของคุณเอง",
-  "flashWarning": "การติดตั้งอิมเมจที่คุณจัดหามาเองอาจทำให้สายรัดเสียหายถาวร หมดประกัน และใช้งานไม่ได้ และไม่สามารถยกเลิกได้จากแอปนี้ OpenStrap ไม่ได้จัด ตรวจสอบ หรือรับรองอิมเมจใด ๆ และ OpenStrap กับผู้ร่วมพัฒนาไม่รับผิดชอบต่อความสูญเสียหรือความเสียหายใด ๆ คุณทำสิ่งนี้ด้วยความเสี่ยงของคุณเองทั้งหมด",
+  "flashWarning": "การติดตั้งอิมเมจที่คุณจัดหามาเองอาจทำให้สายรัดเสียหายถาวร หมดประกัน และใช้งานไม่ได้ และไม่สามารถยกเลิกได้จากแอปนี้ KAIROS ไม่ได้จัด ตรวจสอบ หรือรับรองอิมเมจใด ๆ และ KAIROS กับผู้ร่วมพัฒนาไม่รับผิดชอบต่อความสูญเสียหรือความเสียหายใด ๆ คุณทำสิ่งนี้ด้วยความเสี่ยงของคุณเองทั้งหมด",
   "flashAccept": "ฉันเข้าใจและยอมรับความเสี่ยง",
   "flashFileInfo": "{name}\n{bytes} ไบต์\nsha256 {sha}",
   "flashChoose": "เลือกไฟล์อิมเมจ",
@@ -4534,7 +4534,7 @@
   "@coachNotSetUp": {
     "description": "Coach screen: subtitle shown wherever the coach has no model configured yet"
   },
-  "coachNotSetUpBody": "เลือกโมเดลบนคอมพิวเตอร์ของคุณ หรือผู้ให้บริการที่รองรับ OpenAI โดยใช้คีย์ของคุณเอง ทั้งสองแบบไม่ส่งข้อมูลผ่าน OpenStrap",
+  "coachNotSetUpBody": "เลือกโมเดลบนคอมพิวเตอร์ของคุณ หรือผู้ให้บริการที่รองรับ OpenAI โดยใช้คีย์ของคุณเอง ทั้งสองแบบไม่ส่งข้อมูลผ่าน KAIROS",
   "@coachNotSetUpBody": {
     "description": "Coach screen: body text explaining how to set up the coach and its privacy stance"
   },
@@ -9565,7 +9565,7 @@
       }
     }
   },
-  "workoutDeleteBodyOwn": "จะหายไปจาก OpenStrap สำเนาใน {storeName} ถ้ามี จะยังอยู่",
+  "workoutDeleteBodyOwn": "จะหายไปจาก KAIROS สำเนาใน {storeName} ถ้ามี จะยังอยู่",
   "@workoutDeleteBodyOwn": {
     "description": "Confirm-delete dialog body for a session this band recorded",
     "placeholders": {
@@ -9574,7 +9574,7 @@
       }
     }
   },
-  "workoutDeleteBodyImported": "จะหายไปจาก OpenStrap และไม่นำเข้าซ้ำ ต้นฉบับใน {storeName} ยังอยู่",
+  "workoutDeleteBodyImported": "จะหายไปจาก KAIROS และไม่นำเข้าซ้ำ ต้นฉบับใน {storeName} ยังอยู่",
   "@workoutDeleteBodyImported": {
     "description": "Confirm-delete dialog body for an imported session",
     "placeholders": {
@@ -11781,7 +11781,7 @@
   "settingsAppLockRowSub": "ขอ Face ID ลายนิ้วมือ หรือรหัสผ่านเมื่อเปิดแอป",
   "settingsAppLockUnavailable": "ตั้งค่าการล็อกหน้าจอบนโทรศัพท์เครื่องนี้ก่อน",
   "settingsAppLockSaveFailed": "เปลี่ยนการล็อกแอปไม่ได้ ลองอีกครั้ง",
-  "appLockReason": "ปลดล็อก OpenStrap",
+  "appLockReason": "ปลดล็อก KAIROS",
   "appLockUnlock": "ปลดล็อก",
   "@settingsBarcodeLookupRowSub": {
     "description": "Settings row subtitle for the barcode-lookup toggle"
@@ -12205,11 +12205,11 @@
   "@bandStatusBluetoothDeniedTitle": {
     "description": "BandStatus card title: app-level Bluetooth permission denied"
   },
-  "bandStatusBluetoothDeniedReason": "โทรศัพท์ไม่อนุญาตให้ OpenStrap ใช้ Bluetooth จึงเชื่อมต่อไม่ได้ โปรดอนุญาต Bluetooth ให้ OpenStrap ในการตั้งค่าโทรศัพท์",
+  "bandStatusBluetoothDeniedReason": "โทรศัพท์ไม่อนุญาตให้ KAIROS ใช้ Bluetooth จึงเชื่อมต่อไม่ได้ โปรดอนุญาต Bluetooth ให้ KAIROS ในการตั้งค่าโทรศัพท์",
   "@bandStatusBluetoothDeniedReason": {
     "description": "BandStatus card body: app-level Bluetooth permission denied"
   },
-  "bandStatusBluetoothDeniedFix": "เปิด การตั้งค่า → OpenStrap แล้วอนุญาต Bluetooth",
+  "bandStatusBluetoothDeniedFix": "เปิด การตั้งค่า → KAIROS แล้วอนุญาต Bluetooth",
   "@bandStatusBluetoothDeniedFix": {
     "description": "BandStatus fix action: app-level Bluetooth permission denied"
   },
@@ -13641,7 +13641,7 @@
   "@supplementALowConfidenceOverlayA9fbabe": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementAMinuteOfNotesTonightac2cf6": "จดบันทึกสักนาทีคืนนี้ ช่วยให้ OpenStrap เรียนรู้สิ่งที่สัมพันธ์กับการฟื้นตัวของคุณจริง ๆ",
+  "supplementAMinuteOfNotesTonightac2cf6": "จดบันทึกสักนาทีคืนนี้ ช่วยให้ KAIROS เรียนรู้สิ่งที่สัมพันธ์กับการฟื้นตัวของคุณจริง ๆ",
   "@supplementAMinuteOfNotesTonightac2cf6": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
@@ -14507,7 +14507,7 @@
   "@supplementG54fd17": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
-  "supplementIOSCanOnlyShowThe2139b2": "iOS แสดงหน้าต่างจับคู่ได้เฉพาะก่อนแอปใช้ Bluetooth ปิด OpenStrap ให้สนิทแล้วเปิดใหม่เพื่อแสดงหน้าต่างนี้",
+  "supplementIOSCanOnlyShowThe2139b2": "iOS แสดงหน้าต่างจับคู่ได้เฉพาะก่อนแอปใช้ Bluetooth ปิด KAIROS ให้สนิทแล้วเปิดใหม่เพื่อแสดงหน้าต่างนี้",
   "@supplementIOSCanOnlyShowThe2139b2": {
     "description": "Presentation-only text for existing interface, exports or notifications."
   },
@@ -15370,9 +15370,9 @@
   "@devicePickerBlurbMiscale2": {
     "description": "Device picker blurb under this device category."
   },
-  "iosUninstallUnpairsWarning": "บน iOS การลบ OpenStrap จะยกเลิกการจับคู่สายรัดและเซ็นเซอร์ทั้งหมดที่จับคู่ที่นี่ออกจากโทรศัพท์ด้วย แอปอื่นรวมถึงแอปผู้ผลิตจะสูญเสียการจับคู่เหล่านั้นเช่นกัน",
+  "iosUninstallUnpairsWarning": "บน iOS การลบ KAIROS จะยกเลิกการจับคู่สายรัดและเซ็นเซอร์ทั้งหมดที่จับคู่ที่นี่ออกจากโทรศัพท์ด้วย แอปอื่นรวมถึงแอปผู้ผลิตจะสูญเสียการจับคู่เหล่านั้นเช่นกัน",
   "@iosUninstallUnpairsWarning": {
-    "description": "iOS only: AccessorySetupKit pairings are removed by iOS for all apps when OpenStrap is deleted."
+    "description": "iOS only: AccessorySetupKit pairings are removed by iOS for all apps when KAIROS is deleted."
   },
   "logFoodEditTitle": "แก้ไขรายการนี้",
   "@logFoodEditTitle": {
@@ -16611,8 +16611,8 @@
   "bandFirmwareLabel": "เฟิร์มแวร์ของสายรัด",
   "bandFirmwareUnavailable": "ไม่พร้อมใช้งาน",
   "whoopFirmwareWarningTitle": "ผู้ใช้ WHOOP: อย่าเชื่อมต่อกับแอป WHOOP อีก",
-  "whoopFirmwareWarningAction": "หากคุณใช้ OpenStrap หรือแอปโอเพนซอร์สอื่น หรือวางแผนจะเปลี่ยนไปใช้ในภายหลัง อย่าเชื่อมต่อสายรัดกับแอป WHOOP อย่างเป็นทางการอีก แอปอาจติดตั้งอัปเดตเฟิร์มแวร์โดยอัตโนมัติ ให้ถอนการติดตั้งหรือปิดใช้งานแอป WHOOP เพื่อไม่ให้แอปอัปเดตสายรัดของคุณ",
-  "whoopFirmwareWarningDetails": "มีรายงานเกี่ยวกับเฟิร์มแวร์ WHOOP 5.0 / MG เวอร์ชัน 50.43.1.0 และ 50.43.2.0 ว่าเข้าถึงข้อมูลไม่ได้ บลูทูธอาจยังเชื่อมต่อได้ OpenStrap ไม่สามารถออกโทเค็นสมาชิกที่ WHOOP ลงนามซึ่งจำเป็นต่อการปลดล็อกสายรัดที่ได้รับผลกระทบ เรากำลังหาทางแก้ไข แต่ยังไม่มีวิธีแก้ในตอนนี้",
+  "whoopFirmwareWarningAction": "หากคุณใช้ KAIROS หรือแอปโอเพนซอร์สอื่น หรือวางแผนจะเปลี่ยนไปใช้ในภายหลัง อย่าเชื่อมต่อสายรัดกับแอป WHOOP อย่างเป็นทางการอีก แอปอาจติดตั้งอัปเดตเฟิร์มแวร์โดยอัตโนมัติ ให้ถอนการติดตั้งหรือปิดใช้งานแอป WHOOP เพื่อไม่ให้แอปอัปเดตสายรัดของคุณ",
+  "whoopFirmwareWarningDetails": "มีรายงานเกี่ยวกับเฟิร์มแวร์ WHOOP 5.0 / MG เวอร์ชัน 50.43.1.0 และ 50.43.2.0 ว่าเข้าถึงข้อมูลไม่ได้ บลูทูธอาจยังเชื่อมต่อได้ KAIROS ไม่สามารถออกโทเค็นสมาชิกที่ WHOOP ลงนามซึ่งจำเป็นต่อการปลดล็อกสายรัดที่ได้รับผลกระทบ เรากำลังหาทางแก้ไข แต่ยังไม่มีวิธีแก้ในตอนนี้",
   "napAutoLogTitle": "บันทึกการงีบที่ชัดเจนโดยอัตโนมัติ",
   "napAutoLogSub": "การงีบที่ตรวจพบและมีหลักฐานชัดเจนจะถูกเพิ่มโดยไม่ถาม คุณยังแก้ไขหรือลบได้",
   "napAutoLogSaveFailed": "บันทึกการตั้งค่าไม่สำเร็จ ลองอีกครั้ง",
@@ -16626,7 +16626,7 @@
     }
   },
   "bandStatusFirmwareLockedTitle": "เฟิร์มแวร์ของสายรัดน่าจะกำลังกักข้อมูลไว้",
-  "bandStatusFirmwareLockedReason": "สายรัดนี้ใช้เฟิร์มแวร์ WHOOP 50.43 ซึ่งอาจเชื่อมต่อและตอบสนองแอปได้ แต่อาจไม่ส่งข้อมูลที่บันทึกไว้หรืออัตราการเต้นของหัวใจแบบสด จนกว่าจะมีโทเค็นสมาชิกที่ WHOOP ลงนามอยู่บนสายรัด นี่อาจเป็นสาเหตุหนึ่งที่ไม่มีข้อมูลเข้ามา OpenStrap ไม่สามารถออกโทเค็นนั้นได้ ข้อมูลทั้งหมดที่บันทึกไว้ที่นี่แล้วยังปลอดภัย",
+  "bandStatusFirmwareLockedReason": "สายรัดนี้ใช้เฟิร์มแวร์ WHOOP 50.43 ซึ่งอาจเชื่อมต่อและตอบสนองแอปได้ แต่อาจไม่ส่งข้อมูลที่บันทึกไว้หรืออัตราการเต้นของหัวใจแบบสด จนกว่าจะมีโทเค็นสมาชิกที่ WHOOP ลงนามอยู่บนสายรัด นี่อาจเป็นสาเหตุหนึ่งที่ไม่มีข้อมูลเข้ามา KAIROS ไม่สามารถออกโทเค็นนั้นได้ ข้อมูลทั้งหมดที่บันทึกไว้ที่นี่แล้วยังปลอดภัย",
   "bandStatusFirmwareLockedFix": "หากเป็นที่เฟิร์มแวร์ แอปแก้ไขเรื่องนี้ไม่ได้ และข้อความนี้จะหายไปเองเมื่อสายรัดส่งข้อมูลที่บันทึกไว้อีกครั้ง",
   "pairResetWhoop5Step1": "ถอดสายรัดออกจากข้อมือ แล้วรอจนไฟสีเขียวดับ",
   "@pairResetWhoop5Step1": {
@@ -17388,7 +17388,7 @@
       }
     }
   },
-  "notifSyncStaleBody": "ไม่มีข้อมูลใหม่มาประมาณ {hours} ชั่วโมงแล้ว เปิด OpenStrap เพื่อเชื่อมต่อใหม่ การซิงค์เบื้องหลังอาจหยุดทำงาน",
+  "notifSyncStaleBody": "ไม่มีข้อมูลใหม่มาประมาณ {hours} ชั่วโมงแล้ว เปิด KAIROS เพื่อเชื่อมต่อใหม่ การซิงค์เบื้องหลังอาจหยุดทำงาน",
   "@notifSyncStaleBody": {
     "description": "OS notification body when the band has not synced for several hours.",
     "placeholders": {
@@ -17968,7 +17968,7 @@
   "devicesPhoneCountingBodyVitals": "โทรศัพท์นับได้เฉพาะก้าว จะยังไม่แสดงอัตราการเต้นหัวใจ การนอน และอุณหภูมิจนกว่าจะจับคู่สายรัด",
   "advancedIntroVitals": "มุมมองเพื่อการศึกษาจากข้อมูลเดิม ข้อมูลที่นี่ไม่เปลี่ยนค่าที่วัดได้ของคุณ",
   "notifMorningBriefVitalsBody": "แตะเพื่อดูการนอนและสัญญาณชีพช่วงกลางคืนเมื่อคืนเทียบกับปกติ",
-  "notifJournalVitalsBody": "จดบันทึกสักนาทีคืนนี้ช่วยให้ OpenStrap เห็นรูปแบบในสัญญาณชีพของคุณ",
+  "notifJournalVitalsBody": "จดบันทึกสักนาทีคืนนี้ช่วยให้ KAIROS เห็นรูปแบบในสัญญาณชีพของคุณ",
   "notifWindDownVitalsBody": "ถึงเวลาเริ่มผ่อนคลายก่อนนอนแล้ว",
   "homeComparisonUnavailable": "ไม่สามารถเปรียบเทียบได้",
   "workoutNoZonesNeedAgeBody": "โซนอัตราการเต้นของหัวใจต้องใช้อายุของคุณ อัตราการเต้นหัวใจสูงสุดที่สายรัดวัดได้ หรือโซนที่คุณกำหนดเอง เพิ่มอายุในโปรไฟล์ หรือกำหนดโซนเองใน \"กำหนดค่าเหล่านี้อย่างไร\" เพื่อดูจำนวนนาทีในแต่ละโซนที่นี่",
@@ -17998,7 +17998,7 @@
   "guideCoachMissingTitle": "ไม่เห็น \"{where}\" ใช่ไหม",
   "guideCoachMissingBody": "บน iPhone ตัวเลือกจะถูกซ่อนไว้ขณะที่ **{apple}** เปิดอยู่ เพราะโค้ชจะใช้โมเดลบนเครื่องของ Apple ปิดสวิตช์นี้เพื่อเลือกโมเดลอื่น",
   "guideCoachDataTitle": "ข้อมูลของฉันไปที่ไหน",
-  "guideCoachDataBody": "เมื่อใช้โมเดลบนคอมพิวเตอร์ของคุณเอง คำถามของคุณและแถวข้อมูลที่โค้ชอ่านจะส่งผ่าน Wi-Fi ของคุณไปยังคอมพิวเตอร์เครื่องนั้น หากโมเดลนั้นเป็นโมเดลคลาวด์ที่ให้บริการผ่าน Ollama หรือ LM Studio ข้อมูลจะส่งต่อไปยังผู้ให้บริการของโมเดลนั้น เมื่อใช้ ChatGPT หรือผู้ให้บริการคลาวด์ ข้อมูลจะส่งตรงไปยังผู้ให้บริการนั้น ไม่ผ่าน OpenStrap เลย **{sent}** ในเมนูของโค้ชแสดงข้อมูลที่ส่งไปสำหรับบรีฟฟิงปัจจุบัน",
+  "guideCoachDataBody": "เมื่อใช้โมเดลบนคอมพิวเตอร์ของคุณเอง คำถามของคุณและแถวข้อมูลที่โค้ชอ่านจะส่งผ่าน Wi-Fi ของคุณไปยังคอมพิวเตอร์เครื่องนั้น หากโมเดลนั้นเป็นโมเดลคลาวด์ที่ให้บริการผ่าน Ollama หรือ LM Studio ข้อมูลจะส่งต่อไปยังผู้ให้บริการของโมเดลนั้น เมื่อใช้ ChatGPT หรือผู้ให้บริการคลาวด์ ข้อมูลจะส่งตรงไปยังผู้ให้บริการนั้น ไม่ผ่าน KAIROS เลย **{sent}** ในเมนูของโค้ชแสดงข้อมูลที่ส่งไปสำหรับบรีฟฟิงปัจจุบัน",
   "activityMachineDistanceHint": "อ่านจากลู่วิ่ง กรอกโดยคุณ",
   "activityDistanceSaveFailed": "บันทึกระยะทางไม่สำเร็จ",
   "healthVo2maxSub": "จากการวิ่งหลายครั้งล่าสุดของคุณ",
@@ -18159,7 +18159,7 @@
   "@nudgeTelemetryTurnOffSemantics": {"description": "Screen reader label for the Turn off link on the diagnostics notice."},
   "bandNotifBuzzSubShort": "สายรัดจะสั่นเมื่อแอปด้านล่างส่งการแจ้งเตือนถึงคุณ",
   "@bandNotifBuzzSubShort": {"description": "Sub line under the relay toggle on the band notifications screen"},
-  "bandNotifPermissionBodyShort": "Android ขอสิทธิ์เข้าถึงการแจ้งเตือน เพื่อให้ OpenStrap รู้ว่าแอปใดส่งการแจ้งเตือนมา",
+  "bandNotifPermissionBodyShort": "Android ขอสิทธิ์เข้าถึงการแจ้งเตือน เพื่อให้ KAIROS รู้ว่าแอปใดส่งการแจ้งเตือนมา",
   "@bandNotifPermissionBodyShort": {"description": "Body of the permission card on the band notifications screen"},
   "dataBackupFolderReset": "ข้อมูลสำรองจะถูกเก็บในโฟลเดอร์ของแอปอีกครั้ง",
   "@dataBackupFolderReset": {"description": "Confirmation after resetting the backup folder to the default app folder."},

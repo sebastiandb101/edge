@@ -226,7 +226,7 @@ class _MoreSettingsState extends State<MoreSettings>
     if (lock.enabled) {
       if (!await lock.disable()) msg = l?.settingsAppLockSaveFailed;
     } else {
-      switch (await lock.enable(l?.appLockReason ?? 'Unlock OpenStrap')) {
+      switch (await lock.enable(l?.appLockReason ?? 'Unlock KAIROS')) {
         case AppLockChange.unsupported:
           msg = l?.settingsAppLockUnavailable ??
               'Set a screen lock on this phone first.';
