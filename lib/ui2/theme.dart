@@ -35,10 +35,10 @@ import 'package:flutter/material.dart';
 /// [P.fill] (accent as a filled surface under [P.inkOnFill]) first.
 class C {
   // primary
-  static const green = Color(0xFF22C55E);
+  static const green = Color(0xFF8CD6AE);
   static const greenD = Color(0xFF16A34A);
-  static const blue = Color(0xFF3B82F6);
-  static const purple = Color(0xFF8B5CF6);
+  static const blue = Color(0xFFA4BDF5);
+  static const purple = Color(0xFFC5AAED);
 
   // secondary
   static const orange = Color(0xFFF97316);
@@ -135,11 +135,11 @@ class P {
 
   static P of(BuildContext c) => P(Theme.of(c).brightness == Brightness.dark);
 
-  Color get bg => dark ? const Color(0xFF0B1017) : C.n50;
-  Color get card => dark ? const Color(0xFF151C26) : C.white;
-  Color get card2 => dark ? const Color(0xFF1D2632) : C.n100;
-  Color get line => dark ? const Color(0xFF232D3B) : C.n200;
-  Color get track => dark ? const Color(0xFF232D3B) : C.n200;
+  Color get bg => dark ? const Color(0xFF101316) : C.n50;
+  Color get card => dark ? const Color(0xFF191D21) : C.white;
+  Color get card2 => dark ? const Color(0xFF22272D) : C.n100;
+  Color get line => dark ? const Color(0xFF30373E) : C.n200;
+  Color get track => dark ? const Color(0xFF30373E) : C.n200;
 
   /// The colour an elevated surface casts. Black in the dark theme: a navy
   /// shadow is lighter than the dark page and reads as a glow, not a shadow.
@@ -152,7 +152,7 @@ class P {
   /// (light theme) / lightest (dark theme) surface it can sit on — so it is
   /// legible on every surface, not just the one it was eyeballed against.
   /// The values it replaces measured 4.34:1 and 3.21:1 respectively.
-  Color get ink3 => dark ? const Color(0xFF7F8DA0) : const Color(0xFF627188);
+  Color get ink3 => dark ? const Color(0xFF8B98A9) : const Color(0xFF627188);
 
   /// The ink that goes on top of a [fill]. White by construction — [fill]
   /// darkens the accent until white clears AA on it.
@@ -160,8 +160,8 @@ class P {
 
   /// [accent] rendered as TEXT on one of this brightness' surfaces, nudged
   /// toward the page ink until it clears [_aa] against the worst legal
-  /// surface ([card2]). `C.green` on white measures 2.28:1 raw; `on(C.green)`
-  /// measures 4.53:1 and still reads unmistakably green.
+  /// surface ([card2]). `C.green` is a mint pigment; `on(C.green)` resolves legibility
+  /// on the active surface.
   ///
   /// Solved TWICE, against the two worst surfaces it can land on. `card2` is
   /// the flat one; the other is `wash(accent)` over it — the Pill and the
