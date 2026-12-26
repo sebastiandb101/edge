@@ -36,7 +36,7 @@ KairosSnapshot fixture(bool populated) {
     steps: Metric(value: 6248, confidence: .9, tier: MetricTier.high),
     calories: Metric(value: 361, confidence: .7, tier: MetricTier.estimate),
   );
-  final sleep = SleepData(day: date, latestDay: date, days: days, night: {
+  final sleep = SleepData(need:home.sleepNeedMin,day: date, latestDay: date, days: days, night: {
     'duration_min': 436, 'in_bed_min': 475, 'efficiency': .918,
     'onset_ts': start, 'wake_ts': start + 475 * 60,
     'deep_min': 94, 'rem_min': 96, 'light_min': 246, 'awake_min': 39,
@@ -54,14 +54,19 @@ KairosSnapshot fixture(bool populated) {
       {'t': start + 475 * 60, 'stage': 'awake'},
     ],
   }, tstHistory: const [415, 452, 423, 401, 462, 437, 490]);
-  final health = HealthData(today: {
+  final now=DateTime.now();
+  final charts={for(final key in ['hrv','resting_hr','stress','sleep','resp_rate','recovery','strain'])
+    key:[for(var i=26;i>=0;i--) if(i!=4)
+      (t:DateTime(now.year,now.month,now.day-i,12).millisecondsSinceEpoch~/1000,
+       v:({'sleep':436.0,'hrv':64.0,'resting_hr':58.0,'stress':29.0,'resp_rate':14.1,'recovery':78.0,'strain':9.6}[key]!*(1-(i%6)*.035)))]};
+  final health = HealthData(charts:charts,today: {
     'status': {'today_day': date},
     'daily': {'resting_hr': 58},
     'hrv': {'rmssd': 64, 'confidence': .9, 'tier': 'HIGH'},
     'resp': {'value': 14.1, 'confidence': .9, 'tier': 'HIGH'},
     'stress': {'value': 29, 'confidence': .7, 'tier': 'ESTIMATE'},
   }, daysWithData: 10);
-  return KairosSnapshot(home: home, sleep: sleep, health: health, days: days,
+  return KairosSnapshot(trends:charts,home: home, sleep: sleep, health: health, days: days,
       workouts: [
         {'type': 'running', 'duration_min': 32, 'start_ts': start - 86400},
         {'type': 'weightlifting', 'duration_min': 57, 'start_ts': start - 172800},
@@ -129,6 +134,19 @@ void main() {
           if (domain == ShellDomain.today) {
             final number = t.widget<Text>(find.byKey(const ValueKey('kairos-recovery-number')));
             expect(number.data, populated ? '78' : '—');
+            expect(find.byKey(const ValueKey('daily-report')), findsOneWidget);
+            expect(find.byKey(const ValueKey('kairos-sleep-number')), findsOneWidget);
+            expect(find.byKey(const ValueKey('kairos-strain-number')), findsOneWidget);
+            if(scale==1.0) {
+              final positions=[for(final id in ['sleep','recovery','strain'])
+                t.getCenter(find.byKey(ValueKey('kairos-$id-number')))];
+              expect(positions[0].dx,lessThan(positions[1].dx));
+              expect(positions[1].dx,lessThan(positions[2].dx));
+              expect(positions[0].dy,closeTo(positions[2].dy,1));
+            }
+            for(final name in ['Inicio','Coach','Tú']) {
+              expect(find.text(name),findsOneWidget);
+            }
           }
           if (domain == ShellDomain.sleep) {
             final total = t.widget<Text>(find.byKey(const ValueKey('kairos-sleep-total')));
@@ -159,9 +177,9 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Entrenamiento'), findsOneWidget);
     expect(find.byKey(const ValueKey('kairos-start-workout')), findsOneWidget);
-    await t.tap(find.text('Sueño'));
+    await t.tap(find.text('Sueño').last);
     await t.pumpAndSettle();
-    expect(find.text('Descanso'), findsOneWidget);
+    expect(find.text('Descanso nocturno'), findsOneWidget);
     expect(find.byKey(const ValueKey('kairos-sleep-total')), findsOneWidget);
     expect(t.takeException(), isNull);
   });

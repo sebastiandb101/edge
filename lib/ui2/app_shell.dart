@@ -80,6 +80,7 @@ class AppShell extends StatefulWidget {
   /// KAIROS uses a different visual navigation, keeping the existing
   /// back-stack and deep-link behavior intact.
   final bool kairos;
+  final VoidCallback? onCoach, onProfile;
 
   const AppShell({
     super.key,
@@ -88,7 +89,7 @@ class AppShell extends StatefulWidget {
     this.onSelect,
     this.banner,
     this.selection,
-    this.kairos = false,
+    this.kairos = false, this.onCoach, this.onProfile,
   });
 
   @override
@@ -212,7 +213,7 @@ class _AppShellState extends State<AppShell> {
           ),
         ),
         bottomNavigationBar: widget.kairos
-            ? _KairosNavigation(current: _current, onTap: _select)
+            ? _KairosNavigation(current: _current, onTap: _select, coach:widget.onCoach, profile:widget.onProfile)
             : _TabBar(current: _current, onTap: _select),
       ),
     );
@@ -312,7 +313,8 @@ class _Tab extends StatelessWidget {
 class _KairosNavigation extends StatelessWidget {
   final ShellDomain current;
   final ValueChanged<ShellDomain> onTap;
-  const _KairosNavigation({required this.current, required this.onTap});
+  final VoidCallback? coach,profile;
+  const _KairosNavigation({required this.current, required this.onTap, this.coach,this.profile});
 
   @override
   Widget build(BuildContext context) {
@@ -326,25 +328,21 @@ class _KairosNavigation extends StatelessWidget {
       child: SafeArea(top: false, child: Container(
         decoration: BoxDecoration(border: Border(top: BorderSide(color: line))),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (final d in ShellDomain.values)
-            Expanded(child: Semantics(selected: d == current, button: true,
-              label: d.title(context), excludeSemantics: true,
-              child: Pressable(onTap: () => onTap(d), child: Column(
-                mainAxisSize: MainAxisSize.min, children: [
-                  Container(width: 34, height: 2, color: d == current
-                      ? selected : Colors.transparent),
-                  const SizedBox(height: 10),
-                  Icon(d.icon, size: 21, color: d == current ? selected : inactive),
-                  const SizedBox(height: 5),
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Text(d.title(context), textAlign: TextAlign.center,
-                        style: kairosType(context, 10,
-                          color: d == current ? selected : inactive,
-                          weight: FontWeight.w600))),
-                  const SizedBox(height: 10),
-                ],
-              )),
-            )),
+          for(final item in <(String,IconData,bool,VoidCallback?)>[
+            ('Inicio',LucideIcons.house,current==ShellDomain.today,()=>onTap(ShellDomain.today)),
+            ('Sueño',LucideIcons.moon,current==ShellDomain.sleep,()=>onTap(ShellDomain.sleep)),
+            ('Actividad',Icons.show_chart,current==ShellDomain.activity,()=>onTap(ShellDomain.activity)),
+            ('Coach',Icons.auto_awesome_outlined,false,coach),
+            ('Tú',Icons.tune_rounded,false,profile),
+          ]) Expanded(child:Semantics(selected:item.$3,child:Pressable(onTap:item.$4,
+            child:Column(mainAxisSize:MainAxisSize.min,children:[
+              const SizedBox(height:9),
+              Icon(item.$2,size:21,color:item.$3?selected:inactive),
+              const SizedBox(height:5),
+              Padding(padding:const EdgeInsets.symmetric(horizontal:2),child:FittedBox(fit:BoxFit.scaleDown,
+                child:Text(item.$1,style:kairosType(context,11,color:item.$3?selected:inactive,weight:FontWeight.w600)))),
+              const SizedBox(height:9),
+            ])))),
         ]),
       )),
     );

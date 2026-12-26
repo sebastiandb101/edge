@@ -771,13 +771,13 @@ class KairosPalette {
   const KairosPalette(this.dark);
   factory KairosPalette.of(BuildContext c) => KairosPalette(Theme.of(c).brightness == Brightness.dark);
   Color get canvas => dark ? const Color(0xff0a0c0e) : const Color(0xfff5f6f3);
-  Color get panel => dark ? const Color(0xff15191d) : const Color(0xffffffff);
-  Color get line => dark ? const Color(0xff323940) : const Color(0xffd9ddd8);
+  Color get panel => dark ? const Color(0xff141818) : const Color(0xffffffff);
+  Color get line => dark ? const Color(0xff292e30) : const Color(0xffd9ddd8);
   Color get ink => dark ? const Color(0xfff4f6f4) : const Color(0xff141b1b);
   Color get muted => dark ? const Color(0xffa6b0b6) : const Color(0xff526360);
-  Color get accent => dark ? const Color(0xffd0ed88) : const Color(0xff3a6500);
-  Color get sleep => dark ? const Color(0xff8fcbe2) : const Color(0xff16617a);
-  Color get effort => dark ? const Color(0xffe8b98b) : const Color(0xff8a4610);
+  Color get accent => dark ? const Color(0xffb4ddbe) : const Color(0xff3a6500);
+  Color get sleep => dark ? const Color(0xffa9bdf1) : const Color(0xff16617a);
+  Color get effort => dark ? const Color(0xffe4c19a) : const Color(0xff8a4610);
   Color get heart => dark ? const Color(0xffeea4a1) : const Color(0xffa63232);
   Color get actionInk => dark ? const Color(0xff152000) : const Color(0xffffffff);
 }

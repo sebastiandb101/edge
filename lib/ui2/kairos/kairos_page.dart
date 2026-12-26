@@ -23,7 +23,7 @@ import '../revision.dart';
 import '../screens/calm_breathing.dart';
 import '../screens/coach.dart';
 import '../screens/health_screen.dart';
-import '../screens/home_screen.dart' show HomeData, go, heldOverNightOf, syncTaskOf;
+import '../screens/home_screen.dart' show ChartPoint, pointsOf, denseDays, HomeData, go, heldOverNightOf, syncTaskOf;
 import '../screens/journal_compose.dart';
 import '../screens/log_workout.dart';
 import '../screens/metric_detail.dart';
@@ -33,6 +33,9 @@ import '../screens/sleep_detail.dart';
 import '../screens/sleep_tab.dart';
 import '../screens/workout_screen.dart' show WorkoutScreen, activityHost;
 import '../app_shell.dart';
+import '../../ai/briefing.dart' show BriefingStore, currentBriefingPeriod;
+import '../screens/ai_briefing.dart' show AiBriefingScreen;
+import '../activity/setup.dart' show ActivitySetup;
 import '../theme.dart';
 import '../grammar.dart' show Pressable;
 import '../charts.dart' show SleepStage;
@@ -40,6 +43,7 @@ import '../charts.dart' show SleepStage;
 /// A data-only seam also used by widget tests. Fixtures never enter storage.
 class KairosSnapshot {
   final HomeData home;
+  final Map<String,List<ChartPoint>> trends;
   final SleepData sleep;
   final HealthData health;
   final List<Map<String, dynamic>> workouts;
@@ -48,6 +52,7 @@ class KairosSnapshot {
   final bool workoutHistoryFailed;
 
   const KairosSnapshot({
+    this.trends = const {},
     this.home = const HomeData(),
     this.sleep = const SleepData(),
     this.health = const HealthData(),
@@ -66,12 +71,31 @@ class KairosSnapshot {
             ? await HomeData.load(repo, l)
             : await HomeData.loadForDay(repo, date, l);
         final days = await repo.availableDays();
-        return KairosSnapshot(home: home, days: days);
+        final trends = <String,List<ChartPoint>>{};
+        if (date == null) {
+          for (final key in ['hrv','resting_hr','stress']) {
+            try {
+              trends[key] = pointsOf(await repo.getChart(key));
+            } catch (error) {
+              debugPrint('KAIROS trend unavailable: $key (${error.runtimeType})');
+            }
+          }
+        }
+        return KairosSnapshot(home: home, days: days, trends: trends);
       case ShellDomain.sleep:
         final sleep = await SleepData.load(repo, want: date);
         return KairosSnapshot(sleep: sleep, days: sleep.days);
       case ShellDomain.health:
-        return KairosSnapshot(health: await HealthData.load(repo));
+        final health = await HealthData.load(repo);
+        final extra = <String,List<ChartPoint>>{};
+        for (final key in ['recovery','strain']) {
+          try {
+            extra[key] = pointsOf(await repo.getChart(key));
+          } catch (error) {
+            debugPrint('KAIROS trend unavailable: $key (${error.runtimeType})');
+          }
+        }
+        return KairosSnapshot(health: health, trends: extra);
       case ShellDomain.activity:
         final home = await HomeData.load(repo, l);
         List<Map<String, dynamic>> workouts = const [];
@@ -143,6 +167,8 @@ class KairosPage extends StatefulWidget {
 class _KairosPageState extends State<KairosPage> with RevisionReload {
   KairosSnapshot? _data;
   String? _date;
+  int _range = 7;
+  String _sport = 'Running';
   bool _started = false;
   bool _loading = false;
   bool _failed = false;
@@ -265,10 +291,10 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
     final p = KairosPalette.of(c);
     final data = _data;
     final title = switch (widget.domain) {
-      ShellDomain.today => _t(c, 'Hoy', 'Today'),
-      ShellDomain.sleep => _t(c, 'Descanso', 'Rest'),
+      ShellDomain.today => _t(c, 'Tu día de hoy', 'Your day'),
+      ShellDomain.sleep => _t(c, 'Descanso nocturno', 'Nightly rest'),
       ShellDomain.activity => _t(c, 'Entrenamiento', 'Training'),
-      ShellDomain.health => _t(c, 'Salud', 'Health'),
+      ShellDomain.health => _t(c, 'Tu evolución', 'Your trends'),
     };
     return ColoredBox(
       color: p.canvas,
@@ -277,13 +303,13 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
         onRefresh: _read,
         child: ListView(
           key: PageStorageKey('kairos-page-${widget.domain.name}'),
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             _Masthead(title: title, onProfile: () {
               if (widget.fixture == null) openProfile(c);
             }),
-            const SizedBox(height: 20),
+            const SizedBox(height: 4),
             if (widget.domain == ShellDomain.today) ...[
               if (widget.fixture == null)
                 _DeviceStrip(onSync: _sync, syncing: _syncing)
@@ -291,7 +317,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
                 _ConnectionLine(paired: true, battery: null,
                     connected: false, date: null, live: null,
                     syncing: false, onSync: null),
-              const SizedBox(height: 20),
+              const SizedBox(height: 2),
             ],
             if (_loading) LinearProgressIndicator(color: p.accent,
                 backgroundColor: p.line, minHeight: 2),
@@ -312,7 +338,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
                     current: _date, onPick: _pickDay,
                     latestLabel: widget.domain == ShellDomain.sleep
                           ? data.sleep.latestDay : todayLabel()),
-                const SizedBox(height: 16),
+                const SizedBox(height: 4),
               ],
               ListenableBuilder(listenable: VitalsOnlyMode.instance,
                 builder: (_, _) => switch (widget.domain) {
@@ -338,84 +364,89 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
     final strain = _reading(d.strain);
     final steps = _reading(d.steps);
     final currentDay = _date == null;
-    final nights = d.readiness.needMoreNights;
+    final ratio = sleep != null && need != null && need > 0 ? sleep / need : null;
+    final sleepText = ratio == null ? '—' : '${(ratio*100).round()}%';
+    final gap = sleep != null && need != null && need > 0 ? (need-sleep).round() : null;
+    final brief = currentDay && widget.fixture == null && !noScores
+        ? BriefingStore.read(currentBriefingPeriod(DateTime.now()), day: d.dayId)?.oneLiner : null;
+    final note = gap == null ? (sleep == null ? 'Aún falta el registro nocturno.' : 'Sueño registrado: ${_mins(sleep)}.')
+        : gap > 0 ? 'Dormiste ${_mins(sleep)}. Faltaron ${_mins(gap)} para tu objetivo.' : 'Dormiste ${_mins(sleep)} y alcanzaste tu objetivo.';
+    String compared(String key, num? value, String unit) {
+      final history = denseDays(data.trends[key] ?? const [], 8).take(7).whereType<double>().toList();
+      if (!currentDay || value == null || history.length < 4) return 'Sin referencia semanal';
+      final avg = history.reduce((a,b)=>a+b)/history.length;
+      final delta = value - avg;
+      return '${delta > 0 ? "+" : ""}${delta.toStringAsFixed(1)} $unit vs. media · ${history.length} d';
+    }
+    final stress = denseDays(data.trends['stress'] ?? const [], 7);
+    final rings = [
+      _Dial('sleep', 'Sueño', noScores ? _mins(sleep) : sleepText,
+        d.sleepProvisional ? 'Provisional' : _mins(sleep), noScores ? null : ratio, p.sleep,
+        () => currentDay ? _domain(ShellDomain.sleep, const SleepDetail()) : _open(SleepDetail(day: _date))),
+      if (!noScores) _Dial('recovery','Recuperación',_num(recovery),
+        d.recoveryState == 'provisional' ? 'Provisional' : recovery == null
+          ? (d.readiness.needMoreNights == null ? 'Sin cálculo' : 'Faltan ${d.readiness.needMoreNights} noches') : 'de 100',
+        recovery == null ? null : recovery/100,p.accent,()=>_open(ReadinessDetail(day:_date))),
+      if (!noScores) _Dial('strain','Carga física',_num(strain,decimals:1),'de 21',
+        strain == null ? null : strain/21,p.effort,()=>_open(DayStrainDetail(day:_date))),
+    ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (!noScores)
-        _RecoveryHero(
-          value: recovery, nightsLeft: nights, provisional:
-              d.recoveryState == 'provisional',
-          onTap: () => _open(ReadinessDetail(day: _date)),
-        )
-      else
-        _MeasureTile(title: _t(c, 'VFC nocturna', 'Overnight HRV'),
-            value: _num(_reading(d.hrv)), unit: 'ms',
-            foot: d.hrvProvisional ? _t(c, 'Provisional', 'Provisional') : 'RMSSD',
-            accent: p.accent, onTap: () => _metric('hrv')),
-      const SizedBox(height: 12),
-      _AdaptivePair(
-        first: _MeasureTile(title: _t(c, 'Sueño', 'Sleep'), value: _mins(sleep),
-            foot: d.sleepProvisional
-                ? _t(c, 'Provisional', 'Provisional')
-                : need == null ? _t(c, 'Duración', 'Duration')
-                    : _t(c, 'Objetivo: ${_mins(need)}', 'Target: ${_mins(need)}'),
-            accent: p.sleep, progress: sleep != null && need != null && need > 0
-                ? sleep / need : null,
-            onTap: () => currentDay
-                ? _domain(ShellDomain.sleep, const SleepDetail())
-                : _open(SleepDetail(day: _date))),
-        second: noScores
-            ? _MeasureTile(title: _t(c, 'FC en reposo', 'Resting HR'),
-                value: _num(_reading(d.rhr)), unit: 'ppm', accent: p.heart,
-                foot: d.rhrProvisional ? _t(c, 'Provisional', 'Provisional') : null,
-                onTap: () => _metric('resting_hr'))
-            : _MeasureTile(title: _t(c, 'Esfuerzo', 'Strain'),
-                value: _num(strain, decimals: 1), unit: '/21', accent: p.effort,
-                progress: strain == null ? null : strain / 21,
-                onTap: () => _open(DayStrainDetail(day: _date))),
-      ),
-      const SizedBox(height: 24),
-      _Heading(_t(c, 'Señales del día', 'Daily signals')),
-      const SizedBox(height: 10),
-      if (!noScores) _AdaptivePair(
-        first: _MeasureTile(title: _t(c, 'FC en reposo', 'Resting HR'),
-            value: _num(_reading(d.rhr)), unit: 'ppm', accent: p.heart,
-            foot: d.rhrProvisional ? _t(c, 'Provisional', 'Provisional') :
-                _t(c, 'Noche', 'Overnight'),
-            onTap: () => _metric('resting_hr')),
-        second: _MeasureTile(title: 'VFC', value: _num(_reading(d.hrv)),
-            unit: 'ms', foot: d.hrvProvisional ? _t(c, 'Provisional', 'Provisional') : 'RMSSD',
-            accent: p.accent, onTap: () => _metric('hrv')),
-      ),
-      const SizedBox(height: 12),
-      _AdaptivePair(
-        first: _MeasureTile(title: _t(c, 'Pasos', 'Steps'), value: _num(steps),
-            foot: _t(c, 'Meta: ${d.stepGoal}', 'Goal: ${d.stepGoal}'), accent: p.effort,
-            progress: steps != null && d.stepGoal > 0 ? steps / d.stepGoal : null,
-            onTap: () => _metric('steps')),
-        second: _MeasureTile(title: _t(c, 'Energía activa', 'Active energy'),
-            value: _num(_reading(d.calories)), unit: 'kcal',
-            foot: _t(c, 'Estimada', 'Estimated'), accent: p.sleep),
-      ),
+      if (!currentDay) Text('Historial · ${_day(c,_date)}',style:kairosType(c,13,color:p.muted)),
+      LayoutBuilder(builder: (_, box) {
+        if (MediaQuery.textScalerOf(c).scale(12)>18 || box.maxWidth<305) {
+          return Column(children:[for(final ring in rings) ring.compact(c)]);
+        }
+        return Row(key:const ValueKey('three-rings'),crossAxisAlignment:CrossAxisAlignment.start,
+          children:[for(final ring in rings) Expanded(child:ring)]);
+      }),
+      const SizedBox(height:16),
       if (currentDay) ...[
-        const SizedBox(height: 24),
-        _Heading(_t(c, 'Tu día', 'Your day')),
-        const SizedBox(height: 10),
-        _ActionRow(icon: Icons.fitness_center_outlined,
-            label: _t(c, 'Entrenar', 'Train'),
-            onTap: () => _domain(ShellDomain.activity,
-                _legacyPage(_t(c, 'Entrenamiento', 'Training'), const WorkoutScreen()))),
-        _ActionRow(icon: Icons.auto_awesome_outlined, label: _t(c, 'Coach', 'Coach'),
-            onTap: () => _open(const CoachScreen())),
-        _ActionRow(icon: Icons.edit_note_outlined, label: _t(c, 'Diario y agua', 'Journal and water'),
-            onTap: () => _open(const JournalCompose())),
+        Container(key:const ValueKey('daily-report'),padding:const EdgeInsets.all(15),
+          decoration:BoxDecoration(color:Color.alphaBlend(p.accent.withValues(alpha:.06),p.panel),
+            borderRadius:KairosRadius.panel,border:Border.all(color:p.accent.withValues(alpha:.22))),
+          child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Wrap(spacing:8,crossAxisAlignment:WrapCrossAlignment.center,children:[
+              Icon(Icons.auto_awesome_outlined,size:16,color:p.accent),
+              Text('KAIROS Intelligence',style:kairosType(c,13,color:p.accent,weight:FontWeight.w600))]),
+            const SizedBox(height:9),
+            Text('Informe de hoy',style:kairosType(c,19,weight:FontWeight.w600)),
+            const SizedBox(height:5),
+            Text(brief?.isNotEmpty == true ? brief! : d.sleepProvisional ? 'Sueño provisional. La noche sigue en cálculo.' : note,
+              style:kairosType(c,14,color:p.muted)),
+            Pressable(onTap:() async {
+              if(widget.fixture!=null) return;
+              await Navigator.of(c).push(MaterialPageRoute<void>(builder:(_)=>AiBriefingScreen(period:currentBriefingPeriod(DateTime.now()))));
+              if(mounted) reload();
+            },child:Text('Ver análisis y recomendaciones ↗',style:kairosType(c,13,color:p.accent))),
+          ])),
+        if (data.days.length < 2 && sleep == null)
+          _ActionRow(icon:Icons.file_download_outlined,label:'Importar historial de OpenStrap',
+            onTap:()=>_open(const DataScreen(section:DataSection.import))),
       ],
-      if (currentDay && data.days.length < 2) ...[
-        const SizedBox(height: 24),
-        _Message(_t(c,
-          '¿Ya tienes datos en OpenStrap? Esta instalación tiene su propio historial. Importa una copia de tu base de datos.',
-          'Already have OpenStrap data? This installation has its own history. Import a database backup.'),
-          action: _t(c, 'Importar historial', 'Import history'),
-          onTap: () => _open(const DataScreen(section: DataSection.import))),
+      const SizedBox(height:14),
+      Row(children:[const Expanded(child:_Heading('Estado fisiológico')),
+        TextButton(onPressed:()=>_domain(ShellDomain.health,const HealthScreen()),child:Text('Tendencias',style:kairosType(c,12,color:p.accent)))]),
+      const SizedBox(height:6),
+      _AdaptivePair(first:_MeasureTile(title:'VFC nocturna · RMSSD',value:_num(_reading(d.hrv)),unit:'ms',
+        foot:d.hrvProvisional?'Provisional':compared('hrv',_reading(d.hrv),'ms'),accent:p.ink,onTap:()=>_metric('hrv')),
+        second:_MeasureTile(title:'Pulso en reposo',value:_num(_reading(d.rhr)),unit:'lpm',
+        foot:d.rhrProvisional?'Provisional':compared('resting_hr',_reading(d.rhr),'lpm'),accent:p.ink,onTap:()=>_metric('resting_hr'))),
+      const SizedBox(height:10),
+      _AdaptivePair(first:_MeasureTile(title:'Respiración nocturna',value:_num(_reading(d.resp),decimals:1),unit:'rpm',
+        foot:d.respProvisional?'Provisional':'Estimación',accent:p.ink,onTap:()=>_metric('resp_rate')),
+        second:_MeasureTile(title:'Pasos',value:_num(steps),foot:'Meta: ${d.stepGoal}',accent:p.ink,onTap:()=>_metric('steps'))),
+      if(currentDay && !noScores) ...[
+        const SizedBox(height:18),const _Heading('Estrés fisiológico'),const SizedBox(height:10),
+        _Panel(onTap:()=>_metric('stress'),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+          Text('${_num(stress.last)} / 100',style:kairosType(c,25,color:p.accent)),
+          Text('Estimación diaria · últimos 7 días',style:kairosType(c,12,color:p.muted)),
+          if(stress.any((v)=>v!=null)) SizedBox(height:72,child:CustomPaint(painter:_HistoryBars(stress,p.accent,p.line))),
+        ])),
+      ],
+      if(currentDay) ...[
+        _ActionRow(icon:Icons.edit_note_outlined,label:'Diario y agua',onTap:()=>_open(const JournalCompose())),
+        _ActionRow(icon:Icons.restaurant_outlined,label:'Nutrición y comidas',onTap:()=>_open(const NutritionScreen(page:true))),
+        _ActionRow(icon:Icons.auto_awesome_outlined,label:'Abrir coach',onTap:()=>_open(const CoachScreen())),
       ],
     ]);
   }
@@ -430,8 +461,14 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
     final start = n['onset_ts'] is num ? n['onset_ts'] as num : null;
     final end = n['wake_ts'] is num ? n['wake_ts'] as num : null;
     final history = d.tstHistory;
+    final need = _reading(d.need);
+    final ratio = duration != null && need != null && need > 0 && !VitalsOnlyMode.instance.on ? duration / need : null;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (ratio != null) Center(child:SizedBox(width:158,child:AspectRatio(aspectRatio:1,child:CustomPaint(
+          painter:_Arc(ratio,p.sleep,p.line),child:Center(child:FittedBox(fit:BoxFit.scaleDown,
+            child:Text('${(ratio*100).round()}%',style:kairosType(c,32,weight:FontWeight.w600)))))))),
+        if (ratio != null) Text('Objetivo · ${_mins(need)}',style:kairosType(c,13,color:p.muted)),
         Text(_t(c, 'TIEMPO DORMIDO', 'TIME ASLEEP'),
             style: kairosType(c, 12, color: p.muted, spacing: 1.2)),
         const SizedBox(height: 8),
@@ -521,6 +558,12 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
     final noScores = VitalsOnlyMode.instance.on;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       _Panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Wrap(spacing:8,runSpacing:4,children:[
+          for(final choice in [('Running','Carrera'),('Weight training','Fuerza'),('other','Otros')])
+            ChoiceChip(label:Text(choice.$2),selected:_sport==choice.$1,
+              onSelected:(_)=>setState(()=>_sport=choice.$1)),
+        ]),
+        const SizedBox(height:12),
         Text(_t(c, 'CARGA DE HOY', 'TODAY’S LOAD'),
             style: kairosType(c, 12, spacing: 1.1, color: p.muted)),
         const SizedBox(height: 12),
@@ -540,7 +583,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
           style: FilledButton.styleFrom(backgroundColor: p.accent,
               foregroundColor: p.actionInk, padding: const EdgeInsets.all(16),
               shape: RoundedRectangleBorder(borderRadius: KairosRadius.button)),
-          onPressed: () => _picker(data), icon: const Icon(Icons.play_arrow_rounded),
+          onPressed: () { final sport=activityByName(_sport); if(sport==null){_picker(data);return;} if(widget.fixture==null) _open(ActivitySetup(sport,weightKg:data.weightKg,host:activityHost(c.read<AppState>()))); }, icon: const Icon(Icons.play_arrow_rounded),
           label: Text(_t(c, 'Iniciar entrenamiento', 'Start workout'),
               style: kairosType(c, 15, color: p.actionInk, weight: FontWeight.w700))),
       ])),
@@ -569,12 +612,12 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
         _Panel(child: Column(children: [
           for (final row in data.workouts.take(5)) ...[
             Row(children: [
-              Icon(activityByName(row['type']?.toString())?.icon ??
+              Icon(activityByName(row['type']=='weightlifting'?'Weight training':row['type']?.toString())?.icon ??
                   Icons.fitness_center_outlined, color: p.effort, size: 20),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                Text(activityByName(row['type']?.toString())?.displayName(c) ??
+                Text(activityByName(row['type']=='weightlifting'?'Weight training':row['type']?.toString())?.displayName(c) ??
                     row['type']?.toString() ?? _t(c, 'Actividad', 'Activity'),
                     style: kairosType(c, 14, weight: FontWeight.w600)),
                 Text(DateFormat('d MMM · HH:mm', _es(c) ? 'es' : 'en').format(
@@ -613,6 +656,11 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
           : _t(c, 'Lecturas de ${_day(c, date)}', 'Readings from ${_day(c, date)}'),
           style: kairosType(c, 12, color: p.muted)),
       const SizedBox(height: 12),
+      Wrap(spacing:8,children:[for(final days in [7,30,90])
+        ChoiceChip(label:Text('$days días'),selected:_range==days,onSelected:(_)=>setState(()=>_range=days))]),
+      const SizedBox(height:14),
+      for(final key in ['sleep',if(!noScores) ...['recovery','strain']])
+        _TrendCard(key,denseDays(data.trends[key] ?? d.points(key),_range),()=>_metric(key)),
       for (final r in rows) ...[
         _Panel(onTap: () => _open(MetricDetail(r.$4)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -624,12 +672,12 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
               Text(r.$3, style: kairosType(c, 12, color: p.muted)),
             ]),
             const SizedBox(height: 12),
-            if (d.spark(r.$4, 14).any((v) => v != null)) ...[
+            if (d.spark(r.$4, _range).any((v) => v != null)) ...[
               SizedBox(height: 48, child: CustomPaint(painter:
-                  _HistoryBars(d.spark(r.$4, 14), r.$5, p.line),
+                  _HistoryBars(d.spark(r.$4, _range), r.$5, p.line),
                   child: const SizedBox.expand())),
               const SizedBox(height: 5),
-              Text(_t(c, 'Últimos 14 días', 'Last 14 days'),
+              Text(_t(c, 'Últimos $_range días', 'Last $_range days'),
                   style: kairosType(c, 11, color: p.muted)),
             ] else Text(_t(c, 'Sin tendencia', 'No trend yet'),
                 style: kairosType(c, 11, color: p.muted)),
@@ -711,10 +759,8 @@ class _ConnectionLine extends StatelessWidget {
   @override
   Widget build(BuildContext c) {
     final p = KairosPalette.of(c);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-      decoration: BoxDecoration(border: Border.all(color: p.line),
-          borderRadius: KairosRadius.button),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Row(children: [
         Icon(Icons.watch_outlined, color: connected ? p.accent : p.muted, size: 20),
         const SizedBox(width: 10),
@@ -796,44 +842,24 @@ class _Heading extends StatelessWidget {
       Text(title, style: kairosType(c, 18, weight: FontWeight.w700));
 }
 
-class _RecoveryHero extends StatelessWidget {
-  final num? value;
-  final int? nightsLeft;
-  final bool provisional;
-  final VoidCallback onTap;
-  const _RecoveryHero({required this.value, required this.nightsLeft,
-    required this.provisional, required this.onTap});
-
+class _Dial extends StatelessWidget {
+  final String id,label,number,detail;
+  final double? fraction;
+  final Color color;
+  final VoidCallback open;
+  const _Dial(this.id,this.label,this.number,this.detail,this.fraction,this.color,this.open);
+  Widget dial(BuildContext c) => AspectRatio(aspectRatio:1,child:CustomPaint(
+    painter:_Arc(fraction,color,KairosPalette.of(c).line),
+    child:Center(child:FractionallySizedBox(widthFactor:.72,child:FittedBox(fit:BoxFit.scaleDown,
+      child:Text(number,key:ValueKey('kairos-$id-number'),style:kairosType(c,24,weight:FontWeight.w600)))))));
+  Widget compact(BuildContext c)=>Pressable(onTap:open,child:Row(children:[
+    SizedBox(width:92,child:dial(c)),const SizedBox(width:12),
+    Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      Text(label,style:kairosType(c,14,color:color)),Text(detail,style:kairosType(c,12))]))]));
   @override
-  Widget build(BuildContext c) {
-    final p = KairosPalette.of(c);
-    final state = value == null
-        ? nightsLeft == null
-          ? _t(c, 'Sin puntuación', 'Not scored')
-          : _t(c, 'Faltan ${nightsLeft!} noches', '${nightsLeft!} nights needed')
-        : provisional ? _t(c, 'Provisional', 'Provisional')
-            : _t(c, 'Estimación diaria', 'Daily estimate');
-    return _Panel(onTap: onTap,
-      child: Row(children: [
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(_t(c, 'RECUPERACIÓN', 'RECOVERY'),
-              style: kairosType(c, 12, color: p.accent, weight: FontWeight.w700, spacing: 1)),
-          const SizedBox(height: 10),
-          Text(_num(value), key: const ValueKey('kairos-recovery-number'),
-              style: kairosType(c, 45, weight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text(state, style: kairosType(c, 13, color: p.muted)),
-          const SizedBox(height: 10),
-          Icon(Icons.arrow_outward_rounded, size: 17, color: p.accent),
-        ])),
-        const SizedBox(width: 12),
-        Semantics(label: value == null ? state :
-            '${_num(value)} / 100', child: SizedBox(width: 100, height: 100,
-          child: CustomPaint(painter: _Arc(value == null ? null : value! / 100,
-              provisional ? p.muted : p.accent, p.line),
-            child: Center(child: Icon(Icons.bolt_outlined, size: 28, color: p.accent))))),
-      ]));
-  }
+  Widget build(BuildContext c)=>Pressable(onTap:open,child:Column(children:[
+    dial(c),Text(label,textAlign:TextAlign.center,style:kairosType(c,12,color:color,weight:FontWeight.w600)),
+    const SizedBox(height:4),Text(detail,textAlign:TextAlign.center,style:kairosType(c,11,color:KairosPalette.of(c).muted))]));
 }
 
 class _AdaptivePair extends StatelessWidget {
@@ -856,10 +882,9 @@ class _MeasureTile extends StatelessWidget {
   final String title, value;
   final String? unit, foot;
   final Color accent;
-  final double? progress;
   final VoidCallback? onTap;
   const _MeasureTile({required this.title, required this.value, required this.accent,
-    this.unit, this.foot, this.progress, this.onTap});
+    this.unit, this.foot, this.onTap});
   @override
   Widget build(BuildContext c) {
     final p = KairosPalette.of(c);
@@ -867,11 +892,10 @@ class _MeasureTile extends StatelessWidget {
         children: [
       Text(title, style: kairosType(c, 13, color: p.muted)),
       const SizedBox(height: 8),
-      Text(value, style: kairosType(c, 25, color: accent, weight: FontWeight.w700)),
-      if (unit != null) Text(unit!, style: kairosType(c, 11, color: p.muted)),
-      if (progress != null) ...[
-        const SizedBox(height: 9), _Meter(value: progress, color: accent),
-      ],
+      Wrap(spacing:5,crossAxisAlignment:WrapCrossAlignment.center,children:[
+        Text(value, style: kairosType(c, 24, color: accent, weight: FontWeight.w600)),
+        if (unit != null) Text(unit!, style: kairosType(c, 12, color: p.muted))]),
+
       if (foot != null) ...[
         const SizedBox(height: 6), Text(foot!, style: kairosType(c, 11, color: p.muted)),
       ],
@@ -943,14 +967,14 @@ class _Arc extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    final ring = rect.deflate(10);
-    final pen = Paint()..style = PaintingStyle.stroke..strokeWidth = 9
+    final ring = rect.deflate(size.width * .10);
+    final pen = Paint()..style = PaintingStyle.stroke..strokeWidth = size.width * .056
         ..strokeCap = StrokeCap.round;
-    canvas.drawArc(ring, math.pi * .75, math.pi * 1.5, false, pen..color = track);
+    canvas.drawArc(ring, -math.pi / 2, math.pi * 2, false, pen..color = track);
     final v = value;
     if (v != null && v.isFinite && v > 0) {
-      canvas.drawArc(ring, math.pi * .75,
-          math.pi * 1.5 * v.clamp(0.0, 1.0), false, pen..color = ink);
+      canvas.drawArc(ring, -math.pi / 2,
+          math.pi * 2 * v.clamp(0.0, 1.0), false, pen..color = ink);
     }
   }
   @override
@@ -983,6 +1007,26 @@ class _SleepTrace extends CustomPainter {
   }
   @override
   bool shouldRepaint(_SleepTrace old) => old.stages != stages || old.p.dark != p.dark;
+}
+
+class _TrendCard extends StatelessWidget {
+  final String metric;
+  final List<double?> points;
+  final VoidCallback open;
+  const _TrendCard(this.metric,this.points,this.open);
+  @override
+  Widget build(BuildContext c){
+    final p=KairosPalette.of(c);
+    final (name,color)=switch(metric){'sleep'=>('Sueño',p.sleep),'recovery'=>('Recuperación',p.accent),_=>('Carga física',p.effort)};
+    final valid=points.whereType<double>().where((v)=>v.isFinite).toList();
+    final avg=valid.isEmpty?null:valid.reduce((a,b)=>a+b)/valid.length;
+    return Padding(padding:const EdgeInsets.only(bottom:10),child:_Panel(onTap:open,
+      child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      Text(name,style:kairosType(c,15,color:color)),
+      Text(avg==null?'Sin registros':'Media: ${metric=="sleep"?_mins(avg):_num(avg,decimals:1)} · ${valid.length}/${points.length} días',style:kairosType(c,13,color:p.muted)),
+      if(avg!=null) Padding(padding:const EdgeInsets.only(top:12),child:SizedBox(height:68,child:CustomPaint(painter:_HistoryBars(points,color,p.line)))),
+    ])));
+  }
 }
 
 class _HistoryBars extends CustomPainter {

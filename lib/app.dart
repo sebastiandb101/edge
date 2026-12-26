@@ -32,6 +32,7 @@ import 'ui2/onboarding/welcome.dart';
 import 'ui2/profile/alarm.dart';
 import 'ui2/profile/profile.dart';
 import 'ui2/screens/ai_briefing.dart';
+import 'ui2/screens/coach.dart';
 import 'ui2/screens/calm_breathing.dart';
 import 'ui2/screens/what_changed.dart';
 import 'ui2/kairos/kairos_page.dart';
@@ -749,6 +750,8 @@ class _ShellState extends State<AppMainShell> implements GuideShellLink {
         _selection.value = d;
       },
       kairos: true,
+      onCoach:()=>Navigator.of(context).push(MaterialPageRoute<void>(builder:(_)=>const CoachScreen())),
+      onProfile:()=>openProfile(context),
       builder: (c, d) => KairosPage(
         key: ValueKey('kairos-${d.name}'),
         domain: d,

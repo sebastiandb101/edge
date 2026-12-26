@@ -1,325 +1,201 @@
-// OpenStrap Watch App — the on-wrist glance for today's readiness, strain and sleep.
-//
-// Read-only mirror of the phone's derived metrics (received over WCSession by
-// WatchStore). Styled to match the phone app: it spends lib/ui2/theme.dart's
-// tokens, tracking the app's own theme via the `theme_dark` flag it syncs. No
-// compute, no BLE — the band is the sensor and the phone does the analytics.
-
 import SwiftUI
+import Combine
+import Foundation
+import HealthKit
 
 @main
 struct OpenStrapWatchApp: App {
   @StateObject private var store = WatchStore.shared
-
+  @StateObject private var training = Training()
   init() { WatchStore.shared.activate() }
-
   var body: some Scene {
     WindowGroup {
-      WatchGlanceView()
-        .environmentObject(store)
+      TabView {
+        ScrollView {
+          VStack(spacing: 7) {
+            Text("KAIROS").font(.caption2).tracking(2)
+            if store.metrics.fresh {
+              Glance(m: store.metrics)
+            } else {
+              Text("Sin datos recientes").font(.caption)
+            }
+            Button("Actualizar") { store.requestRefresh() }
+          }
+        }
+        WorkoutView(model: training)
+        ScrollView {
+          VStack(alignment: .leading, spacing: 8) {
+            Text("Informe").font(.headline)
+            let m = store.metrics
+            Text(m.fresh && !m.vitalsOnly && !m.coachLine.isEmpty ? m.coachLine : "Sin informe reciente").font(.caption)
+            if m.fresh && m.updatedAt > 0 {
+              Text(Date(timeIntervalSince1970: Double(m.updatedAt)),style:.relative).font(.caption2)
+            }
+          }
+        }
+      }.tabViewStyle(.page).onAppear { store.requestRefresh() }
     }
   }
 }
 
-// MARK: - Palette (mirrors lib/ui2/theme.dart)
-
-extension Color {
-  init(hex: UInt32) {
-    self.init(
-      .sRGB,
-      red: Double((hex >> 16) & 0xFF) / 255,
-      green: Double((hex >> 8) & 0xFF) / 255,
-      blue: Double(hex & 0xFF) / 255,
-      opacity: 1)
-  }
-}
-
-/// ui2's raw pigment (`C` in lib/ui2/theme.dart). Arcs and fills only — an
-/// accent used as TEXT goes through the solved `on*` members of `Palette`,
-/// which are `P.on()`'s output for this brightness.
-enum C {
-  static let green = Color(hex: 0x22C55E)
-  static let orange = Color(hex: 0xF97316)
-  static let red = Color(hex: 0xEF4444)
-  static let blue = Color(hex: 0x3B82F6)     // sleep
-  static let purple = Color(hex: 0x8B5CF6)   // strain / movement
-  static let n400 = Color(hex: 0x94A3B8)
-}
-
-struct Palette {
-  let bg, surface, surfaceAlt, divider: Color
-  let ink, inkSoft, inkMuted: Color
-  /// `P.on(C.green)` + `P.wash(C.green)` — the Home accent as text, and the
-  /// tinted card it sits on.
-  let onHome, homeWash: Color
-  /// Tier accents as TEXT (`P.on`).
-  let onGood, onWarn, onBad, onNone: Color
-
-  static let light = Palette(
-    bg: Color(hex: 0xF8FAFC), surface: Color(hex: 0xFFFFFF),
-    surfaceAlt: Color(hex: 0xF1F5F9), divider: Color(hex: 0xE2E8F0),
-    ink: Color(hex: 0x0F172A), inkSoft: Color(hex: 0x475569), inkMuted: Color(hex: 0x627188),
-    onHome: Color(hex: 0x1A7948), homeWash: Color(hex: 0xE7F9ED),
-    onGood: Color(hex: 0x1A7948), onWarn: Color(hex: 0xA5521D),
-    onBad: Color(hex: 0xB9393E), onNone: Color(hex: 0x606B80))
-
-  static let dark = Palette(
-    bg: Color(hex: 0x101316), surface: Color(hex: 0x191D21),
-    surfaceAlt: Color(hex: 0x22272D), divider: Color(hex: 0x30373E),
-    ink: Color(hex: 0xF1F5F9), inkSoft: Color(hex: 0x94A3B8), inkMuted: Color(hex: 0x7F8DA0),
-    onHome: Color(hex: 0x22C55E), homeWash: Color(hex: 0x173A30),
-    onGood: Color(hex: 0x22C55E), onWarn: Color(hex: 0xF87F2A),
-    onBad: Color(hex: 0xEF7373), onNone: Color(hex: 0x97A6BA))
-
-  /// Readiness tier → arc pigment. The tier is computed once, in Dart, and
-  /// shipped as `readiness_tier`; this only paints it.
-  func readinessArc(_ tier: Int) -> Color {
-    switch tier {
-    case 3, 2: return C.green
-    case 1: return C.orange
-    case 0: return C.red
-    default: return C.n400
-    }
-  }
-
-  /// The same tier, solved for TEXT.
-  func readiness(_ tier: Int) -> Color {
-    switch tier {
-    case 3, 2: return onGood
-    case 1: return onWarn
-    case 0: return onBad
-    default: return onNone
-    }
-  }
-}
-
-// MARK: - Glance
-
-struct WatchGlanceView: View {
-  @EnvironmentObject var store: WatchStore
-  private var m: WatchMetrics { store.metrics }
-  private var p: Palette { m.themeDark ? .dark : .light }
-
-  var body: some View {
+struct Glance: View {
+  let m: WatchMetrics
+  let mint = Color(red:0.706,green:0.867,blue:0.745)
+  let blue = Color(red:0.663,green:0.741,blue:0.945)
+  let gold = Color(red:0.894,green:0.757,blue:0.604)
+  func arc(_ value: Double, _ color: Color, _ inset: CGFloat) -> some View {
     ZStack {
-      // Flat surface. ui2 has no glow: the phone is cards on a plain ground,
-      // and the wrist is one of its cards.
-      p.bg.ignoresSafeArea()
-
-      ScrollView {
-        VStack(spacing: 12) {
-          Text("KAIROS")
-            .font(.system(size: 13, weight: .semibold))
-            .tracking(2)
-            .foregroundStyle(p.ink)
-          if !m.fresh { empty } else if m.vitalsOnly {
-            // Settings › Vitals only: no recovery hero, no strain. The
-            // readings, and last night against your average time asleep.
-            HStack(spacing: 8) {
-              StatCell(p: p, label: "HRV", value: m.hrvText, unit: "ms")
-              StatCell(p: p, label: String(localized: "RHR"), value: m.rhrText, unit: "bpm")
-            }
-            MetricCard(p: p, title: String(localized: "SLEEP"), value: m.sleepText,
-                       fraction: min(m.sleepAvgFrac, 1), accent: C.blue)
-          } else {
-            readinessHero
-            HStack(spacing: 10) {
-              MetricCard(p: p, title: String(localized: "STRAIN"), value: m.strainText,
-                         fraction: m.strainFraction, accent: C.purple)
-              MetricCard(p: p, title: String(localized: "SLEEP"), value: m.sleepText,
-                         fraction: m.sleepFraction, accent: C.blue)
-            }
-            HStack(spacing: 8) {
-              StatCell(p: p, label: "HRV", value: m.hrvText, unit: "ms")
-              StatCell(p: p, label: String(localized: "RHR"), value: m.rhrText, unit: "bpm")
-            }
-            if !m.coachLine.isEmpty { coach }
-          }
-        }
-        .padding(.horizontal, 6)
-        .padding(.bottom, 8)
+      Circle().stroke(color.opacity(0.16),lineWidth:6)
+      if value.isFinite && value > 0 {
+        Circle().trim(from:0,to:CGFloat(min(value,1))).stroke(color,style:StrokeStyle(lineWidth:6,lineCap:.round)).rotationEffect(.degrees(-90))
       }
-    }
-    .onAppear { store.requestRefresh() }
+    }.padding(inset).accessibilityHidden(true)
   }
-
-  /// Nothing to show — either the phone has never pushed, or what it pushed is
-  /// old enough that it is no longer today's answer. The two say different
-  /// things: a snapshot going stale is not the same as never having one, and a
-  /// stale number rendered as current is exactly what this state exists to
-  /// prevent.
-  private var empty: some View {
-    VStack(spacing: 8) {
-      Image(systemName: "heart.text.square")
-        .font(.system(size: 32))
-        .foregroundStyle(p.inkMuted)
-      Text(m.hasData ? String(localized: "No recent data") : String(localized: "No data yet"))
-        .font(.system(size: 16, weight: .semibold, design: .rounded))
-        .foregroundStyle(p.ink)
-      Text("Open KAIROS on your iPhone and sync your band.")
-        .font(.system(size: 12))
-        .multilineTextAlignment(.center)
-        .foregroundStyle(p.inkSoft)
-    }
-    .padding(.top, 20)
-  }
-
-  /// Readiness hero. Labelled recovery like the rest of the app, and not a percentage — the phone scores
-  /// recovery out of 100. With no score there
-  /// is no arc: an arc trimmed to zero is a ring pinned at empty, which reads
-  /// as "your readiness is 0".
-  /// A pending score (calibrating, or provisional and "Finishing up") keeps the
-  /// phone's muted treatment: arc and value in the muted ink, because the
-  /// colour is the signal that this is not a reading yet.
-  private var readinessHero: some View {
-    let pending = m.recoveryPending
-    let arc = pending ? p.inkMuted : p.readinessArc(m.tier)
-    let frac = pending ? m.recoveryFrac : m.readinessFraction
-    let numeric = pending && Int(m.recoveryValue) != nil
-    let label: String = {
-      if m.readiness >= 0 && !m.band.isEmpty { return m.band.uppercased() }
-      if pending && !m.recoverySub.isEmpty { return m.recoverySub.uppercased() }
-      return String(localized: "RECOVERY")
-    }()
-    return VStack(spacing: 6) {
-      ZStack {
-        Circle().stroke(p.divider, lineWidth: 11)
-        if frac > 0 {
-          Circle()
-            .trim(from: 0, to: min(frac, 1))
-            .stroke(arc, style: StrokeStyle(lineWidth: 11, lineCap: .round))
-            .rotationEffect(.degrees(-90))
-        }
-        VStack(spacing: -2) {
-          if m.readiness >= 0 {
-            Text("\(m.readiness)")
-              .font(.system(size: 40, weight: .bold, design: .rounded))
-              .foregroundStyle(p.ink)
-          } else if pending {
-            Text(m.recoveryValue)
-              .font(.system(size: numeric ? 40 : 13, weight: numeric ? .bold : .semibold,
-                            design: .rounded))
-              .minimumScaleFactor(0.7)
-              .lineLimit(1)
-              .foregroundStyle(p.inkMuted)
-          } else {
-            Text("Not scored")
-              .font(.system(size: 13, weight: .semibold, design: .rounded))
-              .foregroundStyle(p.inkSoft)
-          }
-          Text(label)
-            .font(.system(size: 9, weight: .semibold, design: .rounded))
-            .tracking(1.2)
-            .minimumScaleFactor(0.7)
-            .lineLimit(1)
-            .foregroundStyle(p.inkMuted)
-        }
-        .padding(.horizontal, 14)
+  var body: some View {
+    VStack(spacing:4) {
+      if !m.vitalsOnly {
+        ZStack {
+          arc(m.recoveryPending ? m.recoveryFrac : m.readinessFraction,mint,4)
+          arc(m.sleepFraction,blue,14)
+          arc(m.strainFraction,gold,24)
+          Text(m.recoveryPending ? "…" : m.readiness < 0 ? "—" : m.readinessText).font(.title3.bold())
+        }.frame(width:110,height:110)
+        Text(m.recoveryPending ? (m.recoverySub.isEmpty ? "Calibrando" : m.recoverySub) : "Recuperación · \(m.readiness < 0 ? "—" : m.readinessText)").foregroundStyle(mint)
+        Text("Carga · \(m.strain < 0 ? "—" : m.strainText)").foregroundStyle(gold)
       }
-      .frame(width: 118, height: 118)
-      if !m.notScoredWhy.isEmpty {
-        Text(m.notScoredWhy)
-          .font(.system(size: 11))
-          .multilineTextAlignment(.center)
-          .foregroundStyle(p.inkSoft)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-    }
-    .padding(.vertical, 2)
-  }
-
-  private var coach: some View {
-    HStack(alignment: .top, spacing: 6) {
-      Image(systemName: "sparkles")
-        .font(.system(size: 11))
-        .foregroundStyle(p.onHome)
-      Text(m.coachLine)
-        .font(.system(size: 12, weight: .medium))
-        .foregroundStyle(p.onHome)
-      Spacer(minLength: 0)
-    }
-    .padding(.horizontal, 10)
-    .padding(.vertical, 8)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .background(p.homeWash, in: RoundedRectangle(cornerRadius: 12))
+      Text("Sueño · \(m.sleepMin < 0 ? "—" : m.sleepText)").foregroundStyle(blue)
+      if m.hrv >= 0 { Text("VFC · \(m.hrv) ms") }
+      if m.rhr >= 0 { Text("Reposo · \(m.rhr) lpm") }
+      if m.battPct >= 0 { Text("Banda · \(m.battPct)%") }
+    }.font(.caption)
   }
 }
 
-// MARK: - Components
-
-/// An absent metric is an empty slot — no number, no arc, the card dimmed.
-/// A 54pt circle cannot carry the phone's what/why/fix, but a dash over a ring
-/// drawn at zero is a measurement we do not have, which is worse than silence.
-private struct MetricCard: View {
-  let p: Palette
-  let title: String
-  let value: String
-  let fraction: Double
-  let accent: Color
-  private var absent: Bool { value.isEmpty }
-
+struct WorkoutView: View {
+  @ObservedObject var model: Training
+  @State private var confirm = false
   var body: some View {
-    VStack(spacing: 6) {
-      ZStack {
-        Circle().stroke(accent.opacity(0.18), lineWidth: 6)
-        if fraction > 0 {
-          Circle()
-            .trim(from: 0, to: fraction)
-            .stroke(accent, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-            .rotationEffect(.degrees(-90))
+    ScrollView {
+      VStack(spacing:7) {
+        Text("Entrenamiento").font(.headline)
+        if model.busy {
+          ProgressView()
+        } else if model.session != nil {
+          TimelineView(.periodic(from:.now,by:1)) { tick in
+            let seconds = Int(model.builder?.elapsedTime(at: tick.date) ?? 0)
+            Text(String(format:"%02d:%02d",seconds/60,seconds%60)).font(.title2.monospacedDigit())
+          }
+          if let bpm = model.bpm { Text("\(bpm) lpm") }
+          if let meters = model.meters { Text(String(format:"%.2f km",meters/1000)) }
+          Button(model.paused ? "Reanudar" : "Pausar") { model.toggle() }
+          Button("Finalizar") { confirm = true }.tint(.orange)
+            .confirmationDialog("¿Finalizar y guardar en Salud?",isPresented:$confirm) {
+              Button("Guardar") { model.finish() }
+            }
+        } else {
+          Button("Carrera exterior") { model.start(.running) }
+          Button("Fuerza") { model.start(.traditionalStrengthTraining) }
         }
-        Text(value)
-          .font(.system(size: 15, weight: .bold, design: .rounded))
-          .foregroundStyle(p.ink)
-          .minimumScaleFactor(0.6)
-          .lineLimit(1)
-          .padding(3)
+        Text(model.status).font(.caption2)
       }
-      .frame(width: 54, height: 54)
-      Text(title)
-        .font(.system(size: 9, weight: .semibold, design: .rounded))
-        .tracking(0.8)
-        .foregroundStyle(p.inkMuted)
     }
-    .frame(maxWidth: .infinity)
-    .padding(.vertical, 10)
-    .background(p.surface, in: RoundedRectangle(cornerRadius: 14))
-    .overlay(RoundedRectangle(cornerRadius: 14).stroke(p.divider, lineWidth: 1))
-    .opacity(absent ? 0.4 : 1)
   }
 }
 
-private struct StatCell: View {
-  let p: Palette
-  let label: String
-  let value: String
-  let unit: String
-  private var absent: Bool { value.isEmpty }
-
-  var body: some View {
-    VStack(spacing: 1) {
-      Text(label)
-        .font(.system(size: 9, weight: .semibold, design: .rounded))
-        .tracking(0.8)
-        .foregroundStyle(p.inkMuted)
-      if absent {
-        Text("no reading")
-          .font(.system(size: 11))
-          .foregroundStyle(p.inkSoft)
-      } else {
-        HStack(alignment: .firstTextBaseline, spacing: 2) {
-          Text(value)
-            .font(.system(size: 18, weight: .bold, design: .rounded))
-            .foregroundStyle(p.ink)
-          Text(unit)
-            .font(.system(size: 9))
-            .foregroundStyle(p.inkSoft)
+@MainActor
+final class Training: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
+  let health = HKHealthStore()
+  @Published var session: HKWorkoutSession?
+  var builder: HKLiveWorkoutBuilder?
+  @Published var busy = false
+  @Published var paused = false
+  @Published var status = "Guarda la sesión en Salud."
+  @Published var bpm: Int?
+  @Published var meters: Double?
+  var saving = false
+  func start(_ sport: HKWorkoutActivityType) {
+    guard session == nil, !busy else { return }
+    guard HKHealthStore.isHealthDataAvailable() else { status = "Salud no disponible"; return }
+    busy = true
+    status = "Preparando sesión"
+    Task {
+      do {
+        let workout = HKObjectType.workoutType()
+        let read: Set<HKObjectType> = [workout, HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.activeEnergyBurned)]
+        try await health.requestAuthorization(toShare:[workout],read:read)
+        guard health.authorizationStatus(for:workout) == .sharingAuthorized else {
+          reset("Falta permiso para guardar entrenamientos en Salud."); return
         }
+        let config = HKWorkoutConfiguration()
+        config.activityType = sport
+        config.locationType = sport == .running ? .outdoor : .indoor
+        let active = try HKWorkoutSession(healthStore:health,configuration:config)
+        let live = active.associatedWorkoutBuilder()
+        live.dataSource = HKLiveWorkoutDataSource(healthStore:health,workoutConfiguration:config)
+        active.delegate = self
+        live.delegate = self
+        session = active
+        builder = live
+        let date = Date()
+        active.startActivity(with:date)
+        try await live.beginCollection(at:date)
+        guard session === active else { return }
+        busy = false
+        status = sport == .running ? "Carrera exterior" : "Fuerza"
+      } catch { reset("No se pudo iniciar. \(error.localizedDescription)") }
+    }
+  }
+  func toggle() { if paused { session?.resume() } else { session?.pause() } }
+  func finish() {
+    guard let active = session, !busy else { return }
+    busy = true
+    status = "Guardando…"
+    active.stopActivity(with:Date())
+  }
+  func reset(_ message:String) {
+    session?.delegate = nil
+    builder?.delegate = nil
+    session?.end()
+    session = nil
+    builder = nil
+    busy = false
+    paused = false
+    saving = false
+    bpm = nil
+    meters = nil
+    status = message
+  }
+  nonisolated func workoutSession(_ workoutSession:HKWorkoutSession,didChangeTo newState:HKWorkoutSessionState,from oldState:HKWorkoutSessionState,date:Date) {
+    Task { @MainActor in
+      guard self.session === workoutSession, let live = self.builder else { return }
+      self.paused = newState == .paused
+      if newState == .ended && !self.saving { self.reset("Sesión interrumpida. Comprueba Salud."); return }
+      guard newState == .stopped, !self.saving else { return }
+      self.saving = true
+      self.busy = true
+      do {
+        try await live.endCollection(at:date)
+        let result = try await live.finishWorkout()
+        guard self.session === workoutSession else { return }
+        self.reset(result == nil ? "No se confirmó el guardado." : "Guardado en Salud.")
+      } catch {
+        if self.session === workoutSession { self.reset("No se guardó. \(error.localizedDescription)") }
       }
     }
-    .frame(maxWidth: .infinity)
-    .padding(.vertical, 8)
-    .background(p.surface, in: RoundedRectangle(cornerRadius: 12))
-    .overlay(RoundedRectangle(cornerRadius: 12).stroke(p.divider, lineWidth: 1))
+  }
+  nonisolated func workoutSession(_ workoutSession:HKWorkoutSession,didFailWithError error:Error) {
+    Task { @MainActor in
+      if self.session === workoutSession { self.reset(error.localizedDescription) }
+    }
+  }
+  nonisolated func workoutBuilderDidCollectEvent(_ workoutBuilder:HKLiveWorkoutBuilder) {}
+  nonisolated func workoutBuilder(_ workoutBuilder:HKLiveWorkoutBuilder,didCollectDataOf collectedTypes:Set<HKSampleType>) {
+    Task { @MainActor in
+      guard self.builder === workoutBuilder else { return }
+      if let q = workoutBuilder.statistics(for:HKQuantityType(.heartRate))?.mostRecentQuantity() {
+        self.bpm = Int(q.doubleValue(for:HKUnit.count().unitDivided(by:.minute())).rounded())
+      }
+      self.meters = workoutBuilder.statistics(for:HKQuantityType(.distanceWalkingRunning))?.sumQuantity()?.doubleValue(for:.meter())
+    }
   }
 }
