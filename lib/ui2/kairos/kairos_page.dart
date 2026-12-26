@@ -140,6 +140,7 @@ String _num(num? value, {int decimals = 0}) =>
 String _mins(num? m) {
   if (m == null || !m.isFinite || m < 0) return '—';
   final n = m.round();
+  if (n < 60) return '$n min';
   return '${n ~/ 60}h ${(n % 60).toString().padLeft(2, '0')}m';
 }
 
@@ -417,7 +418,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
               if(widget.fixture!=null) return;
               await Navigator.of(c).push(MaterialPageRoute<void>(builder:(_)=>AiBriefingScreen(period:currentBriefingPeriod(DateTime.now()))));
               if(mounted) reload();
-            },child:Text('Ver análisis y recomendaciones ↗',style:kairosType(c,13,color:p.accent))),
+            },child:Text('Ver análisis y recomendaciones',style:kairosType(c,13,color:p.accent))),
           ])),
         if (data.days.length < 2 && sleep == null)
           _ActionRow(icon:Icons.file_download_outlined,label:'Importar historial de OpenStrap',
@@ -660,7 +661,7 @@ class _KairosPageState extends State<KairosPage> with RevisionReload {
         ChoiceChip(label:Text('$days días'),selected:_range==days,onSelected:(_)=>setState(()=>_range=days))]),
       const SizedBox(height:14),
       for(final key in ['sleep',if(!noScores) ...['recovery','strain']])
-        _TrendCard(key,denseDays(data.trends[key] ?? d.points(key),_range),()=>_metric(key)),
+        _TrendCard(key,denseDays(data.trends[key] ?? d.points(key),_range),()=>_metric(key=='recovery'?'readiness':key)),
       for (final r in rows) ...[
         _Panel(onTap: () => _open(MetricDetail(r.$4)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

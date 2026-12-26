@@ -112,6 +112,7 @@ jobs:
           assert iphone["CFBundleShortVersionString"] == watch["CFBundleShortVersionString"] == "0.16.0"
           assert iphone["CFBundleVersion"] == watch["CFBundleVersion"] == "89"
           assert "workout-processing" in watch["WKBackgroundModes"]
+          assert watch["NSLocationWhenInUseUsageDescription"]
           assert watch["NSHealthShareUsageDescription"] and watch["NSHealthUpdateUsageDescription"]
           assert (root / "Assets.car").stat().st_size > 0
           assert (watches[0] / "Assets.car").stat().st_size > 0

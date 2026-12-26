@@ -2,6 +2,14 @@
 
 KAIROS is an independent, local-first development fork of [OpenStrap Edge](https://github.com/OpenStrap/edge) (AGPL-3.0). No affiliation with WHOOP or Apple. Upstream data formats and credits are retained.
 
+## 0.16.0 (89)
+
+KAIROS presents sleep, recovery and load side by side, a local briefing, physiological comparisons, training and 7/30/90-day trends. Coach and profile open as routes. Missing observations remain gaps. Daily stress history is not an hourly recording. Render tests use fixtures, never the user's records.
+
+The Watch target adds HealthKit workout recording for outdoor running and strength. Route collection is opt-in and requires location and Health permissions. A saved Health workout does not guarantee import into the phone database. Both the signature and actual hardware behavior require device validation. The iPhone-only package omits the Watch target.
+
+Keep the original installation and its backup until history has been verified in KAIROS. Separate application containers do not imply automatic data transfer. Verify dates and sample counts before drawing conclusions from empty states.
+
 ## 0.15.0 (88) — new KAIROS front end
 
 The signed-in shell mounts four **new** KAIROS pages, with their own typography, layout, components, navigation, charts, and read states. They do not embed HomeScreen, SleepTab, WorkoutScreen or HealthScreen at the four roots. These upstream screens are retained as secondary detail/tool destinations until their individual editors and charts are replaced. The workout engine, sensor parsing, storage, recalculation, backup/import and authorization flows remain in use instead of being reimplemented by guessing the protocol.

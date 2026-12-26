@@ -2,6 +2,7 @@ import SwiftUI
 import Combine
 import Foundation
 import HealthKit
+import CoreLocation
 
 @main
 struct OpenStrapWatchApp: App {
@@ -93,6 +94,7 @@ struct WorkoutView: View {
               Button("Guardar") { model.finish() }
             }
         } else {
+          Toggle("Guardar ruta GPS", isOn:$model.trackRoute)
           Button("Carrera exterior") { model.start(.running) }
           Button("Fuerza") { model.start(.traditionalStrengthTraining) }
         }
@@ -103,7 +105,7 @@ struct WorkoutView: View {
 }
 
 @MainActor
-final class Training: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate {
+final class Training: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDelegate, CLLocationManagerDelegate {
   let health = HKHealthStore()
   @Published var session: HKWorkoutSession?
   var builder: HKLiveWorkoutBuilder?
@@ -113,6 +115,46 @@ final class Training: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
   @Published var bpm: Int?
   @Published var meters: Double?
   var saving = false
+  @Published var trackRoute = false
+  private let location = CLLocationManager()
+  private var wantsRoute = false
+  private var collectingSince: Date?
+  private var samples: [CLLocation] = []
+  private func updateGPS() {
+    guard wantsRoute, session != nil, !saving, !paused,
+          location.authorizationStatus == .authorizedWhenInUse || location.authorizationStatus == .authorizedAlways else {
+      location.stopUpdatingLocation()
+      collectingSince = nil
+      return
+    }
+    collectingSince = Date()
+    location.startUpdatingLocation()
+  }
+  nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    Task { @MainActor in self.updateGPS() }
+  }
+  nonisolated func locationManager(_ manager: CLLocationManager,didUpdateLocations locations:[CLLocation]) {
+    Task { @MainActor in
+      guard let start = self.collectingSince, self.wantsRoute, !self.paused else { return }
+      for point in locations where point.horizontalAccuracy >= 0 && point.horizontalAccuracy <= 50 && point.timestamp >= start {
+        guard point.timestamp > (self.samples.last?.timestamp ?? .distantPast) else { continue }
+        self.samples.append(point)
+      }
+    }
+  }
+  nonisolated func locationManager(_ manager: CLLocationManager,didFailWithError error: Error) {
+    Task { @MainActor in
+      if self.wantsRoute && self.session != nil { self.status = "Señal GPS no disponible" }
+    }
+  }
+  private func saveRoute(_ workout:HKWorkout) async throws {
+    let route = HKWorkoutRouteBuilder(healthStore:health,device:nil)
+    for index in stride(from:0,to:samples.count,by:200) {
+      let batch = Array(samples[index..<min(index+200,samples.count)])
+      try await route.insertRouteData(batch)
+    }
+    _ = try await route.finishRoute(with:workout,metadata:nil)
+  }
   func start(_ sport: HKWorkoutActivityType) {
     guard session == nil, !busy else { return }
     guard HKHealthStore.isHealthDataAvailable() else { status = "Salud no disponible"; return }
@@ -122,7 +164,10 @@ final class Training: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
       do {
         let workout = HKObjectType.workoutType()
         let read: Set<HKObjectType> = [workout, HKQuantityType(.heartRate), HKQuantityType(.distanceWalkingRunning), HKQuantityType(.activeEnergyBurned)]
-        try await health.requestAuthorization(toShare:[workout],read:read)
+        wantsRoute = trackRoute && sport == .running
+        var writes:Set<HKSampleType> = [workout]
+        if wantsRoute { writes.insert(HKSeriesType.workoutRoute()) }
+        try await health.requestAuthorization(toShare:writes,read:read)
         guard health.authorizationStatus(for:workout) == .sharingAuthorized else {
           reset("Falta permiso para guardar entrenamientos en Salud."); return
         }
@@ -142,6 +187,13 @@ final class Training: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
         guard session === active else { return }
         busy = false
         status = sport == .running ? "Carrera exterior" : "Fuerza"
+        if wantsRoute {
+          location.delegate = self
+          location.activityType = .fitness
+          location.desiredAccuracy = kCLLocationAccuracyBest
+          if location.authorizationStatus == .notDetermined { location.requestWhenInUseAuthorization() }
+          updateGPS()
+        }
       } catch { reset("No se pudo iniciar. \(error.localizedDescription)") }
     }
   }
@@ -153,6 +205,10 @@ final class Training: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
     active.stopActivity(with:Date())
   }
   func reset(_ message:String) {
+    location.stopUpdatingLocation()
+    collectingSince = nil
+    samples.removeAll()
+    wantsRoute = false
     session?.delegate = nil
     builder?.delegate = nil
     session?.end()
@@ -169,15 +225,26 @@ final class Training: NSObject, ObservableObject, HKWorkoutSessionDelegate, HKLi
     Task { @MainActor in
       guard self.session === workoutSession, let live = self.builder else { return }
       self.paused = newState == .paused
+      if newState == .paused || newState == .running { self.updateGPS() }
       if newState == .ended && !self.saving { self.reset("Sesión interrumpida. Comprueba Salud."); return }
       guard newState == .stopped, !self.saving else { return }
       self.saving = true
+      self.updateGPS()
       self.busy = true
       do {
         try await live.endCollection(at:date)
         let result = try await live.finishWorkout()
         guard self.session === workoutSession else { return }
-        self.reset(result == nil ? "No se confirmó el guardado." : "Guardado en Salud.")
+        guard let saved = result else { self.reset("No se confirmó el guardado."); return }
+        if self.wantsRoute {
+          guard self.samples.count > 1 else { self.reset("Sesión guardada sin ruta. Revisa GPS y permisos."); return }
+          do {
+            try await self.saveRoute(saved)
+            if self.session === workoutSession { self.reset("Sesión y ruta guardadas en Salud.") }
+          } catch {
+            if self.session === workoutSession { self.reset("Sesión guardada. Falló la ruta GPS.") }
+          }
+        } else { self.reset("Guardado en Salud.") }
       } catch {
         if self.session === workoutSession { self.reset("No se guardó. \(error.localizedDescription)") }
       }
