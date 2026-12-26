@@ -58,6 +58,10 @@ jobs:
         run: |
           flutter test --concurrency=1 test/ui2_contrast_test.dart test/ui2_tokens_test.dart test/home_ring_card_test.dart test/home_sleep_ring_widget_test.dart test/kairos_brand_preview_test.dart test/ui2/guide_icon_fonts_test.dart
 
+      - name: Verify backup, export, routing and local restore
+        if: ${{ !cancelled() }}
+        run: |
+          flutter test --concurrency=1 test/own_export_import_test.dart test/import_partial_failure_test.dart test/import_routing_test.dart test/backup_crypto_test.dart test/db_paged_import_export_test.dart test/import_bulk_restore_test.dart test/manual_export_test.dart test/import_container_test.dart
       - name: Save rendered KAIROS previews
         uses: actions/upload-artifact@v4
         with:

@@ -171,6 +171,19 @@ void main() {
     }
   }
 
+  testWidgets('KAIROS changes history window without filling missing days', (t) async {
+    await mount(t, ShellDomain.health, true, 1.0);
+    for (final days in [30, 90, 7]) {
+      await t.tap(find.text('$days días'));
+      await t.pumpAndSettle();
+      final selected = t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '$days días'));
+      expect(selected.selected, isTrue);
+      final count = days == 7 ? 6 : 26;
+      expect(find.textContaining('$count/$days días'), findsWidgets);
+      expect(t.takeException(), isNull);
+    }
+  });
+
   testWidgets('KAIROS navigation switches real landing pages', (t) async {
     await mount(t, ShellDomain.today, true, 1.4);
     await t.tap(find.text('Actividad'));
